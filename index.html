@@ -705,7 +705,7 @@ function featTab(s, tab, tbl, link) {
     const blocks = fnames(s, G).map(n => { const g = G[n] || {}, L = g.listed, E = g.estimate, a = C.assume[n];
       return `<div class="card sec"><h3 style="color:${bcolOf(s, n)}">${esc(n)}</h3>
         ${L ? `<div>${gradeChip("A")} <b>近 12 個月營收 ${num(L.last12_twd / 1e8, 2)} 億元</b>（${esc(L.months.join("～"))}，年增 ${fpct(L.yoy, 1)}）<span class="muted">公開資訊觀測站</span></div>` : ""}
-        ${E ? `<div style="margin-top:6px">${gradeChip("C")} <b>推估年營業額 ${num(E.annual[0] / 1e8, 2)}–${num(E.annual[1] / 1e8, 2)} 億元</b><div class="muted">${esc(E.formula)}；單店營業額來源：${E.basis.map(x => `「${esc(x.text)}」${link(x.url, "原文")}`).join("、")}</div></div>` : `<div class="muted" style="margin-top:6px">${esc(g.estimate_note || "")}</div>`}
+        ${E ? `<div style="margin-top:6px">${gradeChip(E.grade || "C")} <b>推估年營業額 ${E.annual[0] === E.annual[1] ? num(E.annual[0] / 1e8, 2) : num(E.annual[0] / 1e8, 2) + "–" + num(E.annual[1] / 1e8, 2)} 億元</b><div class="muted">${esc(E.formula)}；依據：${E.basis.map(x => `「${esc(x.text)}」${link(x.url, "原文")}`).join("、")}</div></div>` : `<div class="muted" style="margin-top:6px">${esc(g.estimate_note || "")}</div>`}
         ${g.stores ? `<div class="bar" style="align-items:center;margin-top:8px">自行假設單店月營業額 <input type="number" min="1" step="1" style="width:90px" data-assume="${esc(n)}" value="${a || ""}" placeholder="萬元"> 萬元 → <b data-assume-out="${esc(n)}">${a ? "年營業額約 " + num(a * g.stores * 12 / 1e4, 2) + " 億元（門市 " + g.stores + " 家）" : "輸入後自動試算"}</b></div><div class="muted">這是你的假設，不是調查結果，簡報與匯出不會帶入。</div>` : ""}
         <div class="kv" style="margin-top:8px"><span>官網門市</span><b>${num(g.stores)}</b><span>公司／資本額</span><b>${esc(g.company || "—")}${g.capital ? "／" + num(g.capital / 1e4) + " 萬" : ""}</b><span>設立</span><b>${esc(g.setup || "—")}</b></div>
         ${(g.reported_revenue || []).length ? `<details open><summary>媒體報導的營收說法（${g.reported_revenue.length}）</summary>${g.reported_revenue.map(x => `<div class="it">${num(x.value / 1e8, 2)} 億｜「${esc(x.text)}」<span class="muted">${esc(x.src)}・${fdate(x.date)}</span> ${link(x.url, "原文")}</div>`).join("")}</details>` : ""}
@@ -812,7 +812,8 @@ function caseDetail(id) {
   const tabs = `<div class="ctabs no-print">${CTABS.map(([k, l]) => `<button data-ctab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const exp = `<div class="bar no-print"><button class="btn" data-cppt="${esc(id)}">下載簡報</button><button class="btn s" data-cxlsx="${esc(id)}">Excel</button><button class="btn s" data-ccsv="${esc(id)}">CSV</button><button class="btn s" data-cjson="${esc(id)}">JSON</button><button class="btn s" data-cprint>列印／存 PDF</button>${back}</div>`;
   const body = C.printing ? CTABS.map(([k, l]) => `<h2 class="pbreak">${l}</h2>` + caseTab(s, id, k, tbl, link)).join("") : caseTab(s, id, tab, tbl, link);
-  return head(esc(s.brand) + " 調查結果", "") + exp +
+  const fcOut = b.firecrawl_out ? `<div class="err no-print">${esc(b.firecrawl_out)}</div>` : "";
+  return head(esc(s.brand) + " 調查結果", "") + fcOut + exp +
     `<p class="muted" style="margin-top:-4px">${esc(s.category || "")}・競品 ${esc((s.competitors || []).join("、") || "未填")}・主場 ${esc(s.region || "—")}・付費 NT$${num(b.spent_twd, 2)}（上限 ${num(b.limit_twd, 1)}）</p>
     ${tabs}${["ov", "tl", "src", "bg", "mk"].includes(tab) && !C.printing ? "" : `<div class="no-print">${brandFilter(s)}</div>`}${body}`;
 }
