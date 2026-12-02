@@ -22,10 +22,12 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-s
 a{color:var(--acc)}
 button,select,input{font:inherit;color:inherit}
 .app{display:flex;min-height:100vh}
-#side{width:220px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh}
+#side{width:236px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:18px 12px 60px;position:sticky;top:0;height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #side h1{font-size:18px;margin:4px 8px 18px}
 #side h1 small{display:block;font-size:12px;color:var(--sub);font-weight:400}
-.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--sub)}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 12px;border-radius:10px;cursor:pointer;color:var(--sub);transition:background .18s,color .18s,transform .12s}
+.nav button:hover:not(:disabled){background:var(--bg);color:var(--ink)}.nav button:active:not(:disabled){transform:scale(.97)}.nav button:disabled{opacity:.4;cursor:default}
+.nav .ic{width:18px;text-align:center;flex:none}
 .nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
 .nav .n{margin-left:auto;font-size:12px;background:var(--redbg);color:var(--red);border-radius:10px;padding:0 7px}
 #main{flex:1;min-width:0;padding:22px 26px 90px}
@@ -47,7 +49,7 @@ button,select,input{font:inherit;color:inherit}
 .btn.s{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .bar select,.bar input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
-.bar input{flex:1;min-width:140px}
+.bar input{flex:1;min-width:140px;font-size:16px}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -68,9 +70,35 @@ tr:last-child td{border-bottom:0}
 .bars .track{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
 .bars .fill{height:100%;border-radius:6px}
 #tabbar{display:none}
+.ng{margin:10px 0 2px}.ngt{font-size:11px;letter-spacing:.06em;color:var(--sub);opacity:.75;margin:0 12px 2px;font-weight:600}
+.nav .sd{margin-left:auto;width:7px;height:7px;border-radius:50%;flex:none}
+.casesel{width:calc(100% - 8px);margin:0 4px 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600}
+.side-foot{position:sticky;bottom:-60px;padding:14px 8px 0;background:var(--card)}
+.top h2 .h2s{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:2px}
+.crumb{font-size:12px;margin-bottom:2px;letter-spacing:.04em}
+.btn{transition:transform .12s,box-shadow .18s,filter .18s}.btn:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 2px 8px rgba(0,0,0,.08)}.btn:active:not(:disabled){transform:scale(.96)}.btn:disabled{opacity:.55;cursor:default}
+.fade{animation:fade .28s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{transition:box-shadow .2s,transform .2s}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{text-align:left;cursor:pointer;font:inherit;color:inherit}.tile:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px)}.tile:active{transform:scale(.98)}
+.tv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.tv .muted{font-size:13px;font-weight:400}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.qa{display:flex;gap:12px}.qn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc2);color:var(--acc);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}.qa .more{font-size:13px;text-decoration:none}
+.warn{background:var(--yelbg);color:var(--yel);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 8px}.meter div{height:100%;background:var(--ok);border-radius:6px;transition:width .6s ease}
+.kv5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kv5>div{background:var(--bg);border-radius:10px;padding:8px 10px}.kv5 b{font-size:20px;font-variant-numeric:tabular-nums}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--sub);font-weight:600;transition:background .2s,color .2s}.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.skel{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.minibar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}
+input.live{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex:1;min-width:160px;font-size:16px}
+tr.sel td{background:var(--acc2)}
+.scrim{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 14px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
-.form input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);font-size:15px}
+.form input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--ink);font-size:16px}
 .ok{background:var(--okbg);color:var(--ok);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
 details{border-top:1px solid var(--line);padding:8px 0}details summary{cursor:pointer;font-weight:600}
 .ctabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:6px 0 14px;-webkit-overflow-scrolling:touch}
@@ -81,7 +109,10 @@ details{border-top:1px solid var(--line);padding:8px 0}details summary{cursor:po
 @media print{#side,#tabbar,.no-print{display:none!important}#main{padding:0}.card{break-inside:avoid;border-color:#ccc}.pbreak{break-before:page;font-size:20px}body{background:#fff}details>*{display:block}}
 
 @media (max-width:820px){
- #side{display:none}
+ #side{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 30px rgba(0,0,0,.2);padding-top:calc(18px + env(safe-area-inset-top))}
+ #side.open{transform:none}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25;animation:fade .2s}
+ .kv5{grid-template-columns:repeat(3,1fr)}.kv5 b{font-size:17px}
  #main{padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
  #tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
  #tabbar button{flex:1;background:none;border:0;padding:6px 2px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -107,83 +138,128 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const REPO = "https://github.com/marvintien90-jpg/market-intel";
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 const BCOL = ["var(--b1)", "var(--b2)", "var(--b3)", "var(--b4)"];
-const PAGES = [
-  ["home", "總覽", "◎"], ["cases", "調查", "＋"], ["stores", "門市", "⌖"], ["alerts", "警示", "!"],
-  ["verify", "查證", "✓"], ["news", "動態", "≡"], ["export", "匯出", "⇩"]];
-const MET = {
-  stores_official: ["官網門市", "家"], stores_operational: ["地圖營業", "家"], map_coverage: ["地圖覆蓋", "%"],
-  rating_weighted_strict: ["加權評分", "星"], reviews_per_store: ["每店評論", "則"], ticket_est: ["估計客單", "元"],
-  entry_ticket: ["入門價", "元"], jobs_104: ["104 職缺", "個"], hiring_entities: ["徵才公司", "家"],
-  search_share_52w: ["搜尋聲量占比", "%"], search_yoy_13w: ["近13週搜尋年增", "%"], revenue_decline_streak: ["營收連續年減", "月"]};
-let S = { user: null, data: null, page: "home", err: "", busy: false, f: { brand: "", status: "operational", q: "", sort: "brand", dir: 1 } };
-let map = null;
-const C = { list: null, sel: null, sum: {}, msg: "", busy: false, timer: null, draft: {} };
+// ===== 菜單 SKU 分類與主產品價格判讀（依業態切換分類表）=====
+const ROLE = { main: ["主產品", "g"], ala: ["主力單點", ""], share: ["多人分享", "y"], side: ["副餐單點", "n"], addon: ["加購加料", "n"], drink: ["飲品", "n"], dessert: ["甜點", "n"], fee: ["費用", "n"], noise: ["疑似非品項", "r"], other: ["未判定", "n"] };
+const R_DRINK = /泰奶|奶霜|烏龍|梅子|果粒|柳橙|百香|芒果汁|葡萄柚|茶|咖啡|拿鐵|可樂|汽水|雪碧|果汁|飲|啤酒|豆漿|奶昔|氣泡|檸檬|美式|奶茶|鮮奶|養樂多|多多|歐蕾|可可|冬瓜|冰沙|雪沙|椰水|酒$|沙士|綠寶石|豆奶|米漿|紅萱|金萱/;
+const R_DESSERT = /甜點|蛋糕|布丁|冰淇淋|霜淇淋|鬆餅|豆花|仙草|泡芙|冰品|雪花冰|甜湯|奶酪|提拉米蘇|聖代|麻糬|雪糕|剉冰|刨冰|塔$|酥$/;
+const R_TOP = /^(珍珠|小珍珠|黑糖珍珠|粉圓|波霸|椰果|仙草凍|愛玉|布丁|芋圓|小芋圓|QQ|寒天|蘆薈|粉粿|奶蓋|芝芝|奶霜|紅豆|綠豆|燕麥|西米露|蒟蒻|咖啡凍|茶凍|白玉|水玉|蕎麥凍|椰果凍)$/;
+const R_MEAT = /牛|豬|羊|雞|鴨|鵝|海鮮|蝦|魚|鯛|鱸|蛤|蟹|鮑|貝|軟絲|鮭|中卷|透抽|花枝|干貝|雙拼|拼盤|肉盤|和牛|五花|梅花|松阪|霜降|沙朗|菲力|肋|培根/;
+const BIZ = [
+  { k: "hotpot", name: "火鍋鍋物", test: /火鍋|鍋物|石鍋|涮|麻辣鍋|薑母鴨|羊肉爐|shabu/i, rules: [
+    ["吃到飽計價", "main", /吃到飽|成人|大人|平日|假日|午餐時段|晚餐時段/],
+    ["個人鍋／套餐", "main", /鍋|套餐|定食|個人|單人|涮/],
+    ["肉品海鮮單點", "ala", new RegExp(R_MEAT.source + "|宴$")],
+    ["火鍋料蔬菜", "side", /火鍋料|蔬菜|菜盤|菇|豆腐|丸|餃|蛋|玉米|芋頭|年糕|冬粉|王子麵|烏龍|麵|白飯|飯/]] },
+  { k: "drink", name: "手搖飲", test: /手搖|茶飲|飲料|茶坊|紅茶|奶茶|果汁/, rules: [
+    ["茶飲", "main", R_DRINK], ["輕食點心", "side", /餅|堡|吐司|雞|薯|蛋/]] },
+  { k: "coffee", name: "咖啡", test: /咖啡|coffee|cafe/i, rules: [
+    ["咖啡", "main", /咖啡|拿鐵|美式|義式|摩卡|卡布|濃縮|手沖|冷萃|馥列白|dirty|espresso|latte/i],
+    ["非咖啡飲品", "drink", R_DRINK], ["輕食", "side", /三明治|貝果|吐司|可頌|帕尼尼|沙拉|鹹派|堡/]] },
+  { k: "dumpling", name: "水餃鍋貼點心", test: /水餃|鍋貼|餃|點心|包子|湯包|燒賣/, rules: [
+    ["水餃鍋貼", "main", /水餃|鍋貼|餃|煎餃|蒸餃|包子|湯包|燒賣|抄手|餛飩(?!湯)|套餐/],
+    ["麵飯", "main", /麵|飯|粥|丼|冬粉|米粉/],
+    ["湯品", "side", /湯|羹/], ["小菜滷味", "side", /滷|小菜|豆干|豆腐|海帶|皮蛋|毛豆|黃瓜|木耳|豬耳|頭皮|秋葵|泡菜|蘿蔔|筍|青菜|蛋/]] },
+  { k: "bbq", name: "燒肉燒烤", test: /燒肉|燒烤|烤肉|串燒|居酒屋/, rules: [
+    ["燒肉套餐／吃到飽", "main", /套餐|吃到飽|定食|個人|單人|成人|大人/],
+    ["肉品海鮮單點", "ala", R_MEAT], ["副餐", "side", /飯|麵|湯|蔬菜|菇|沙拉|小菜/]] },
+  { k: "brunch", name: "早餐早午餐", test: /早餐|早午餐|brunch/i, rules: [
+    ["主餐", "main", /堡|吐司|蛋餅|三明治|貝果|鬆餅|早午餐|盤|帕尼尼|捲餅|蘿蔔糕|義大利麵|燉飯|麵|飯/],
+    ["單點", "side", /薯|雞塊|熱狗|荷包蛋|沙拉|湯|炸/]] },
+  { k: "noodle", name: "麵飯便當", test: /麵|飯|便當|丼|拉麵|牛肉麵|定食|快餐|簡餐/, rules: [
+    ["主餐", "main", /麵|飯|便當|丼|粥|拉麵|烏龍|河粉|米粉|粿條|燴|炒|定食|套餐/],
+    ["湯品", "side", /湯|羹/], ["小菜", "side", /小菜|燙青菜|滷|蛋|豆干|海帶|豆腐|泡菜|黃瓜/]] },
+  { k: "dessert", name: "甜點冰品", test: /甜點|冰品|豆花|蛋糕|烘焙|麵包|冰店/, rules: [
+    ["甜點", "main", R_DESSERT], ["配料", "addon", R_TOP]] },
+  { k: "generic", name: "一般餐飲（通用）", test: /./, rules: [
+    ["主餐", "main", /套餐|定食|飯|麵|堡|鍋|便當|丼|披薩|pizza|排$|義大利麵|燉飯|捲/i],
+    ["小吃點心", "side", /餅|薯|雞塊|炸|捲|燒賣|蘿蔔糕|腸|串|湯|小菜|滷/]] }];
+const SKU_PRE = [
+  ["疑似非品項", "noise", /定價|售價|原價|特價|圖片來源|\.\.\.|…|^的|^[^\p{L}\p{N}]|!\[|套餐價|^單杯$|^雙杯$|^整粒$|推薦|Top ?\d|^季節限定$|^期間限定$|^(奶茶|鮮奶|奶霜|醇茶|農摘|古早味|純茶|原茶|果茶|特調)$|口味$|單價|^[内內]含|\s\d{2,4}$/iu],
+  ["費用", "fee", /清潔費|服務費|鍋底費|基本費|低消|開瓶費|外送費|運費|訂金/],
+  ["加購加料", "addon", /^加(價|購|點|料|麵|飯|蛋|肉|起司|\d)|加價購|升級|換購|^再加|^\+/],
+  ["多人分享", "share", /雙人|兩人|二人|三人|四人|五人|六人|多人|全家|分享餐|派對|家庭|\d\s*人份|\d\s*人餐|\(\s*\d{3,4}\s*g\s*\)|（\s*\d{3,4}\s*g\s*）/i]];
+function bizOf(s) { const t = (s.category || "") + " " + (s.brand || ""); return BIZ.find(b => b.k !== "generic" && b.test.test(s.category || "")) || BIZ.find(b => b.k !== "generic" && b.test.test(t)) || BIZ.at(-1); }
+function skuOf(name, biz) {
+  const n = String(name || "").trim().replace(/^號/, "").split(/\s*[•·]\s*/)[0], base = n.replace(/[（(].*?[）)]/g, "").trim();
+  if (n.length < 2) return ["疑似非品項", "noise", "品名太短"];
+  for (const [c, r, re] of SKU_PRE) { const m = n.match(re); if (m) return [c, r, "命中「" + m[0] + "」"]; }
+  if (biz.k === "drink" || biz.k === "dessert" || biz.k === "coffee") { if (R_TOP.test(base)) return ["加購加料", "addon", "配料名稱「" + base + "」"]; }
+  else if (base.length <= 5 && base.startsWith("加")) return ["加購加料", "addon", "加開頭的短品名"];
+  for (const [c, r, re] of biz.rules) { const m = n.match(re); if (m) return [c, r, biz.name + "規則命中「" + m[0] + "」"]; }
+  let m = n.match(R_DRINK); if (m) return ["飲品", "drink", "飲品字「" + m[0] + "」"];
+  m = n.match(R_DESSERT); if (m) return ["甜點", "dessert", "甜點字「" + m[0] + "」"];
+  return ["未判定", "other", "沒有命中任何規則"];
+}
+function qt(a, p) { if (!a.length) return null; const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return Math.round(a[lo] + (a[hi] - a[lo]) * (i - lo)); }
+function pstats(xs) { const a = xs.map(x => x.price).filter(v => v > 0).sort((p, q) => p - q); if (!a.length) return null;
+  const e = xs.slice().sort((p, q) => p.price - q.price);
+  return { n: a.length, min: a[0], p25: qt(a, .25), median: qt(a, .5), p75: qt(a, .75), max: a.at(-1), entry_item: e[0].name, top_item: e.at(-1).name, prices: a }; }
+function persons(n) { const m = n.match(/(雙|兩|二|三|四|五|六|\d)\s*人/); if (!m) return null; return { 雙: 2, 兩: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 }[m[1]] || +m[1] || null; }
+function menuItemsOf(s, b) {
+  const F = s.features?.menu?.[b]?.items, src = F && F.length ? F : (b === s.brand ? s.official?.menu : s.competitor_menus?.[b]) || [];
+  const seen = new Set(), out = [];
+  for (const x of src) { const p = Number(x.price); if (!x.name || !(p > 0)) continue; const k = x.name + "|" + p; if (seen.has(k)) continue; seen.add(k);
+    out.push({ name: String(x.name).trim(), price: p, via: x.via || (F ? "官網／菜單頁" : "官網"), url: x.url }); }
+  return out;
+}
+function skuAnalyze(s) {
+  const biz = bizOf(s), names = [s.brand, ...(s.competitors || [])], out = { biz, brands: {} };
+  for (const b of names) {
+    const items = menuItemsOf(s, b).map(x => { const [cls, role, why] = skuOf(x.name, biz); return { ...x, cls, role, why }; });
+    const by = r => items.filter(x => x.role === r), main = by("main"), ala = by("ala");
+    let basis = "主產品", core = main;
+    if (main.length < 3 && ala.length + main.length >= 3) { basis = main.length ? "主產品＋主力單點（主產品不足 3 項）" : "主力單點（沒有辨識到主產品，以主力單點代表）"; core = [...main, ...ala]; }
+    const share = by("share").map(x => ({ ...x, per: persons(x.name) ? Math.round(x.price / persons(x.name)) : null }));
+    const cls = {}; for (const x of items) { const c = (cls[x.cls] ||= { role: x.role, xs: [] }); c.xs.push(x.price); }
+    out.brands[b] = { items, basis, core, main: pstats(core), share, share_per: pstats(share.filter(x => x.per).map(x => ({ name: x.name, price: x.per }))), addon: pstats(by("addon")),
+      cls: Object.entries(cls).map(([k, v]) => ({ k, role: v.role, n: v.xs.length, share: v.xs.length / items.length, ...pstats(v.xs.map(p => ({ name: "", price: p }))) })).sort((a, b) => b.n - a.n),
+      excluded: items.length - core.length, grade: core.length >= 10 ? "B" : core.length >= 3 ? "C" : "D" };
+  }
+  return out;
+}
+function bandsOf(prices) {
+  if (!prices?.length) return null; const span = prices.at(-1) - prices[0], step = span <= 60 ? 10 : span <= 150 ? 20 : span <= 400 ? 50 : span <= 1000 ? 100 : 200;
+  const c = {}; for (const p of prices) { const lo = Math.floor(p / step) * step; c[lo] = (c[lo] || 0) + 1; }
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return { step, lo: +top[0], hi: +top[0] + step, n: top[1], share: top[1] / prices.length };
+}
+function priceGap(prices) { let g = null; for (let i = 1; i < prices.length; i++) { const d = prices[i] - prices[i - 1]; if (prices[i - 1] > 0 && d / prices[i - 1] >= 0.3 && d >= 20 && (!g || d > g.d)) g = { a: prices[i - 1], b: prices[i], d }; } return g; }
+function priceRead(s, b) {
+  const K = s._sku?.brands || {}, x = K[b]; if (!x?.main) return x?.items?.length ? `抓到 ${x.items.length} 個品項，但辨識出的主產品不足，無法判讀主產品價格（可在下方明細檢查分類）。` : "這次沒有抓到這個品牌的菜單價格。";
+  const m = x.main, bd = bandsOf(m.prices), gap = priceGap(m.prices);
+  const others = Object.entries(K).filter(([k, v]) => k !== b && v.main).map(([, v]) => v.main.median).sort((p, q) => p - q), ref = others.length ? others[Math.floor(others.length / 2)] : null;
+  let t = (m.n < 3 ? "（主產品樣本少於 3 項，僅供參考）" : "") + `以「${x.basis}」${m.n} 項計算：進場價 ${num(m.min)} 元（${m.entry_item}），一半落在 ${num(m.p25)}–${num(m.p75)} 元，中位數 ${num(m.median)} 元，最高 ${num(m.max)} 元（${m.top_item}）。`;
+  if (bd && m.n >= 4) t += `最集中的價格帶是 ${bd.lo}–${bd.hi} 元（${bd.n} 項，占 ${Math.round(bd.share * 100)}%）。`;
+  if (ref) { const r = m.median / ref - 1; t += `和競品主產品中位數（約 ${num(ref)} 元）相比${Math.abs(r) < 0.08 ? "差不多" : (r > 0 ? "高 " : "低 ") + Math.round(Math.abs(r) * 100) + "%"}。`; }
+  if (gap) t += `${num(gap.a)} 到 ${num(gap.b)} 元之間沒有主產品，是價格階梯的斷層（可評估升級款或新品）。`;
+  if (x.share_per) t += `多人分享 ${x.share.length} 項，換算人均 ${num(x.share_per.min)}–${num(x.share_per.max)} 元。`;
+  if (x.addon) t += `加購加料 ${x.addon.n} 項，${num(x.addon.min)}–${num(x.addon.max)} 元，不列入主產品價格。`;
+  return t;
+}
+
+// 介面以「目前選定的調查案件」為中心：左側切換案件，所有分頁跟著換（不綁定任何品牌）。
+const NAV = [
+  ["工作台", [["cases", "調查案件", "＋"]]],
+  ["結論", [["ov", "決策摘要", "◎"], ["alert", "警示", "!"], ["health", "資料完整度", "▦"]]],
+  ["對手在哪", [["cmp", "品牌比較", "⇄"], ["pos", "定位客群", "◇"]]],
+  ["賣什麼、賣多少", [["price", "價格與 SKU", "＄"], ["rhy", "時段節奏", "◷"]]],
+  ["顧客怎麼說", [["rev", "口碑細分", "★"], ["voice", "聲量輿情", "≋"], ["mkt", "行銷日曆", "▤"]]],
+  ["開在哪裡", [["store", "門市與地圖", "⌖"], ["net", "商圈網絡", "⌗"], ["mk", "市場原料", "▲"]]],
+  ["能不能合作", [["scale", "規模營收", "↗"], ["fr", "加盟", "⚑"], ["bg", "背景調查", "☰"]]],
+  ["追蹤與輸出", [["tl", "時間軸", "↔"], ["src", "來源與方法", "ⓘ"], ["exp", "匯出", "⇩"]]]];
+const SECS = NAV.flatMap(([g, xs]) => xs.map(x => ({ k: x[0], l: x[1], ic: x[2], g }))).filter(x => x.k !== "cases");
+const TABBAR = [["ov", "摘要", "◎"], ["cmp", "比較", "⇄"], ["price", "價格", "＄"], ["cases", "案件", "＋"], ["more", "更多", "≡"]];
+let S = { user: null, page: "case", err: "", busy: false, drawer: false };
+const C = { list: null, sel: null, sum: {}, msg: "", busy: false, timer: null, draft: {}, tab: "ov", live: {} };
 const ST = { queued: ["排隊中", "n"], running: ["調查中", "y"], done: ["完成", "g"], partial: ["部分完成", "y"], failed: ["失敗", "r"] };
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
 const num = (v, d = 0) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("zh-TW", { maximumFractionDigits: d, minimumFractionDigits: d });
-const fmt = (m, v) => {
-  if (v == null) return "—";
-  const u = (MET[m] || [, ""])[1];
-  if (u === "%") return (v > 0 && m.includes("yoy") ? "+" : "") + num(v * 100, 1) + "%";
-  if (u === "星") return num(v, 2);
-  return num(v) + " " + u;
-};
-const county = a => { const m = String(a || "").replace(/^\d+/, "").match(/^(.{2}[市縣])/); return m ? m[1].replace("台", "臺") : "—"; };
-const stLab = s => ({ operational: ["營業中", "g"], temporarily_closed: ["暫停營業", "y"], permanently_closed: ["已歇業", "r"] }[s] || [s || "—", "n"]);
 const gradeChip = g => { const k = String(g || "")[0]; return `<span class="chip ${k === "A" ? "g" : k === "B" ? "" : k === "C" ? "y" : "r"}">${esc(g || "—")}</span>`; };
-
-function brands() { return (S.data?.brands || []).map(b => b.name); }
-function bcol(name) { const i = brands().indexOf(name); return BCOL[(i < 0 ? 0 : i) % 4]; }
-function bobs(brand, metric) { return S.data.obs.find(o => o.kind === "brand" && o.ref === brand && o.metric === metric)?.value ?? null; }
-function sobs(id, metric) { return S.data.obs.find(o => o.kind === "store" && o.ref === id && o.metric === metric)?.value ?? null; }
-
-function storeRows() {
-  return S.data.stores.map(s => ({ ...s, county: county(s.address), rating: sobs(s.id, "rating"), reviews: sobs(s.id, "review_count"),
-    recent: sobs(s.id, "review_recent_avg"), low: sobs(s.id, "review_low_share") }));
-}
-
-function alerts() {
-  const out = [];
-  for (const s of storeRows()) {
-    if (s.recent != null && s.rating != null && s.rating - s.recent >= 0.15)
-      out.push({ lv: s.rating - s.recent >= 0.5 ? "r" : "y", brand: s.brand, title: `${s.name}：近期評分下滑`, body: `最新 60 則平均 ${num(s.recent, 2)}，累計 ${num(s.rating, 1)}（差 ${num(s.rating - s.recent, 2)}）`, kind: "評論" });
-    if (s.low != null && s.low >= 0.1)
-      out.push({ lv: s.low >= 0.2 ? "r" : "y", brand: s.brand, title: `${s.name}：1–2 星偏多`, body: `最新 60 則中 1–2 星占 ${num(s.low * 100, 0)}%`, kind: "評論" });
-    if (s.status === "temporarily_closed") out.push({ lv: "y", brand: s.brand, title: `${s.name}：地圖顯示暫停營業`, body: s.address, kind: "門市" });
-  }
-  for (const b of brands()) {
-    const y = bobs(b, "search_yoy_13w"); if (y != null && y <= -0.25) out.push({ lv: "y", brand: b, title: `${b}：搜尋聲量年減 ${num(-y * 100, 0)}%`, body: "近 13 週 vs 去年同期", kind: "聲量" });
-    const r = bobs(b, "revenue_decline_streak"); if (r) out.push({ lv: "r", brand: b, title: `${b}：營收連續 ${num(r)} 個月年減`, body: "公開資訊觀測站月營收", kind: "財務" });
-  }
-  for (const c of S.data.conflicts.filter(c => c.status === "open"))
-    out.push({ lv: "n", brand: c.brand, title: `${c.brand}：${c.topic}（待查）`, body: c.verdict, kind: "矛盾" });
-  const w = { r: 0, y: 1, n: 2 };
-  return out.sort((a, b) => w[a.lv] - w[b.lv]);
-}
-
-async function load() {
-  S.busy = true; S.err = ""; render();
-  const { data, error } = await sb.rpc("mi_dashboard");
-  S.busy = false;
-  if (error) { S.err = /尚未開通/.test(error.message) ? "這個帳號還沒開通市調系統，請聯絡管理員開通。" : /登入/.test(error.message) ? "登入已過期，請重新登入。" : "讀取資料失敗：" + error.message + "。請稍後按「重新整理」。"; S.data = null; }
-  else S.data = data;
-  render();
-}
-
-function render() {
-  const root = $("#root");
-  if (!S.user) { root.innerHTML = loginHtml(); return; }
-  if (!S.data) { root.innerHTML = `<div class="login"><div class="card"><h3>市調中樞</h3>${S.busy ? '<p class="muted">讀取資料中…</p>' : ""}${S.err ? `<div class="err">${esc(S.err)}</div>` : ""}<div class="bar"><button class="btn" data-reload>重新整理</button><button class="btn s" data-logout>登出</button></div><p class="muted">${esc(S.user.email)}</p></div></div>`; return; }
-  const al = alerts().filter(a => a.lv !== "n").length;
-  const nav = PAGES.map(([id, lab, ic]) => `<button data-go="${id}" class="${S.page === id ? "on" : ""}"><span class="ic">${ic}</span>${lab}${id === "alerts" && al ? `<span class="n">${al}</span>` : ""}</button>`).join("");
-  root.innerHTML = `<div class="app"><aside id="side"><h1>市調中樞<small>多品牌市調系統</small></h1><div class="nav">${nav}</div>
-    <div style="position:absolute;bottom:16px;left:12px;right:12px" class="muted">${esc(S.user.email)}<br><a href="#" data-logout>登出</a></div></aside>
-    <main id="main">${(VIEWS[S.page] || VIEWS.home)()}</main><nav id="tabbar">${nav}</nav></div>`;
-  if (S.page === "stores") drawMap();
-  if (S.page === "cases" && C.sel && (C.tab === "store" || C.printing)) setTimeout(drawCaseMap, 0);
-}
+const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+const recall = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const caseLabel = r => `${r.brand || (r.category || "") + " 品類掃描"}｜${new Date(r.created_at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}`;
+const head = (t, extra = "") => `<div class="top"><h2>${t}</h2>${extra}</div>`;
 
 function loginHtml() {
   return `<div class="login"><div class="card"><h3 style="font-size:20px;margin:0 0 4px">市調中樞</h3><p class="muted" style="margin:0 0 16px">用 BOM 運算中心同一組帳號登入</p>
@@ -192,131 +268,64 @@ function loginHtml() {
   ${S.err ? `<div class="err">${esc(S.err)}</div>` : ""}<button class="btn" style="width:100%;padding:11px" ${S.busy ? "disabled" : ""}>${S.busy ? "登入中…" : "登入"}</button></form></div></div>`;
 }
 
-const head = (t, extra = "") => `<div class="top"><h2>${t}</h2>${extra}<button class="btn s" data-reload title="重新讀取最新資料">重新整理</button></div>`;
-
-const VIEWS = {
-  cases() {
-    if (C.sel) return caseDetail(C.sel);
-    const d = C.draft, inp = (k, lab, ph, req = "") => `<label>${lab}<input name="${k}" placeholder="${esc(ph)}" value="${esc(d[k] || "")}" ${req}></label>`;
-    const list = C.list;
-    const rows = !list ? '<div class="muted">讀取中…</div>' : !list.length ? '<div class="muted">還沒有調查，填上面表單開第一個。</div>' :
-      `<div class="tw"><table><tr><th>品牌</th><th>品類／區域</th><th>狀態</th><th>送出</th></tr>${list.map(r => { const [l, c] = ST[r.status] || [r.status, "n"];
-        return `<tr><td>${r.has_summary ? `<a href="#" data-case="${esc(r.id)}"><b>${esc(r.brand)}</b></a>` : `<b>${esc(r.brand)}</b>`}<div class="muted">${esc(r.competitors || "")}</div></td>
-        <td>${esc(r.category || "")}<div class="muted">${esc([r.region, r.sites].filter(Boolean).join("・"))}</div></td>
-        <td><span class="chip ${c}">${l}</span>${r.error ? `<div class="muted">${esc(r.error)}</div>` : ""}</td>
-        <td class="muted">${esc(new Date(r.created_at).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }))}</td></tr>`; }).join("")}</table></div>`;
-    const scan = d.mode === "scan";
-    const modes = `<div class="bar" style="margin-bottom:10px"><button type="button" class="btn s" data-cmode="full" style="${scan ? "opacity:.55" : ""}">品牌深度調查</button><button type="button" class="btn s" data-cmode="scan" style="${scan ? "" : "opacity:.55"}">品類全景掃描</button>
-      <span class="muted">${scan ? "還不知道要比哪些品牌時用：輸入品類與地區，列出這一區的品牌排行，再勾選品牌開深度調查。約 1–3 分鐘。" : "已知品牌時用：一次跑完 16 個分頁的面向。"}</span></div>`;
-    return head("開新調查") + `<div class="card">${modes}<form id="cf" class="form">
-      ${scan ? `${inp("category", "品類 *", "例如：手搖飲、火鍋、水餃", "required")}${inp("region", "地區", "例如：臺中市、新竹市東區")}` : `
-      ${inp("brand", "品牌名 *", "例如：八方雲集", "required")}${inp("official_url", "官網網址", "https://…")}
-      ${inp("category", "品類", "例如：火鍋、手搖飲、水餃")}${inp("competitors", "競品（逗號分隔）", "例如：四海遊龍, 鍋貼大王")}
-      ${inp("region", "主場縣市", "例如：臺中市")}${inp("sites", "想評估的行政區（逗號分隔）", "例如：臺中市太平區, 新竹市東區")}
-      ${inp("aliases", "品牌別名／簡稱（逗號分隔）", "例如：八方")}`}
-      <div style="display:flex;align-items:flex-end;gap:10px"><button class="btn" ${C.busy ? "disabled" : ""}>${C.busy ? "送出中…" : scan ? "開始掃描" : "開始調查"}</button></div></form>
-      ${C.msg ? `<div class="${C.msg.startsWith("✓") ? "ok" : "err"}">${esc(C.msg.replace(/^✓ /, ""))}</div>` : ""}
-      <p class="muted" style="margin:10px 0 0">深度調查涵蓋：定位客群、價格菜單、時段節奏、口碑細分、聲量輿情、行銷日曆、門市商圈、規模營收、加盟、市場原料、背景調查。付費查詢每案上限 NT$9.9，約 20–45 分鐘完成。</p></div>
-      <div class="sec"><div class="top"><h2 style="font-size:18px">調查紀錄</h2><button class="btn s" data-crefresh>更新進度</button></div>${rows}</div>`;
-  },
-  home() {
-    const d = S.data, list = alerts();
-    const cards = brands().map(b => `<div class="card"><div class="brand-h"><span class="dot" style="background:${bcol(b)}"></span><h3 style="margin:0">${esc(b)}</h3></div>
-      <div class="kv">${["stores_official", "rating_weighted_strict", "reviews_per_store", "ticket_est", "jobs_104", "search_yoy_13w"].map(m => `<span>${MET[m][0]}</span><b>${fmt(m, bobs(b, m))}</b>`).join("")}</div></div>`).join("");
-    const maxShare = Math.max(...brands().map(b => bobs(b, "search_share_52w") || 0), 0.01);
-    const share = brands().map(b => { const v = bobs(b, "search_share_52w") || 0; return `<div class="row"><span>${esc(b)}</span><div class="track"><div class="fill" style="width:${v / maxShare * 100}%;background:${bcol(b)}"></div></div><b style="text-align:right">${num(v * 100, 1)}%</b></div>`; }).join("");
-    const rat = brands().map(b => { const v = bobs(b, "rating_weighted_strict") || 0; return `<div class="row"><span>${esc(b)}</span><div class="track"><div class="fill" style="width:${Math.max(0, (v - 4) / 1 * 100)}%;background:${bcol(b)}"></div></div><b style="text-align:right">${num(v, 2)}</b></div>`; }).join("");
-    return head("總覽") + `<p class="muted" style="margin-top:-8px">資料更新：${esc(String(d.generated_at).slice(0, 10))}・門市 ${d.stores.length} 家・查證 ${d.verifications.length} 筆</p>
-      <div class="grid g4">${cards}</div>
-      <div class="grid g4 sec"><div class="card bars"><h3>搜尋聲量占比（52 週）</h3>${share}</div><div class="card bars"><h3>加權評分（4.0 起算）</h3>${rat}</div>
-      <div class="card"><h3>最新警示</h3>${list.slice(0, 4).map(alertHtml).join("") || '<div class="muted">目前沒有警示</div>'}<p style="margin:8px 0 0"><a href="#" data-go="alerts">看全部 ${list.length} 則 →</a></p></div></div>`;
-  },
-  stores() {
-    const f = S.f, q = f.q.trim().toLowerCase();
-    let rows = storeRows().filter(r => (!f.brand || r.brand === f.brand) && (!f.status || r.status === f.status) && (!q || (r.name + r.address).toLowerCase().includes(q)));
-    const k = f.sort, dir = f.dir;
-    rows.sort((a, b) => { const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "zh-Hant")) * dir; });
-    S.rows = rows;
-    const th = (key, lab, cls = "") => `<th data-sort="${key}" class="${cls}">${lab}${f.sort === key ? (dir > 0 ? " ↑" : " ↓") : ""}</th>`;
-    const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
-    return head("門市", `<button class="btn s" data-xlsx="stores">匯出這張表</button>`) + `<div class="bar">
-      <select data-f="brand">${opt("", "全部品牌", f.brand)}${brands().map(b => opt(b, b, f.brand)).join("")}</select>
-      <select data-f="status">${opt("", "全部狀態", f.status)}${opt("operational", "營業中", f.status)}${opt("temporarily_closed", "暫停營業", f.status)}${opt("permanently_closed", "已歇業", f.status)}</select>
-      <input data-f="q" placeholder="搜尋店名或地址" value="${esc(f.q)}"></div>
-      <div id="map"></div><p class="muted">共 ${rows.length} 家${rows.some(r => r.lat == null) ? `，其中 ${rows.filter(r => r.lat == null).length} 家沒有座標不會出現在地圖上` : ""}。點欄位標題可排序。</p>
-      <div class="tw"><table><thead><tr>${th("brand", "品牌", "hide-m")}${th("name", "門市")}${th("county", "縣市", "hide-m")}${th("status", "狀態")}${th("rating", "評分", "num")}${th("reviews", "評論數", "num hide-m")}${th("recent", "近 60 則", "num")}</tr></thead><tbody>
-      ${rows.map(r => { const [sl, sc] = stLab(r.status); const down = r.recent != null && r.rating != null && r.rating - r.recent >= 0.15;
-        return `<tr><td class="hide-m"><span class="dot" style="display:inline-block;background:${bcol(r.brand)}"></span> ${esc(r.brand)}</td><td><span class="dot" style="display:inline-block;background:${bcol(r.brand)}"></span> ${esc(r.name)}<div class="muted">${esc(r.address)}</div></td><td class="hide-m">${esc(r.county)}</td><td><span class="chip ${sc}">${sl}</span></td><td class="num">${num(r.rating, 1)}</td><td class="num hide-m">${num(r.reviews)}</td><td class="num">${r.recent == null ? "—" : `<span class="chip ${down ? "r" : "g"}">${num(r.recent, 2)}</span>`}</td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">沒有符合條件的門市</td></tr>`}
-      </tbody></table></div>`;
-  },
-  alerts() {
-    const list = alerts(), by = { r: "紅燈", y: "黃燈", n: "待查" };
-    return head("警示") + `<p class="muted" style="margin-top:-8px">紅燈＝需要馬上看；黃燈＝持續觀察；待查＝資料來源互相矛盾，還沒定論。</p>` +
-      ["r", "y", "n"].map(lv => { const xs = list.filter(a => a.lv === lv); return xs.length ? `<div class="card sec"><h3>${by[lv]}（${xs.length}）</h3>${xs.map(alertHtml).join("")}</div>` : ""; }).join("") || '<div class="empty">目前沒有警示</div>';
-  },
-  verify() {
-    const v = S.data.verifications, c = S.data.conflicts;
-    const vc = x => x === "支持" ? "g" : x === "不支持" ? "r" : "y";
-    return head("查證與矛盾") + `<div class="card"><h3>Perplexity 查證（${v.length}）</h3><div class="list">${v.map(x => `<div class="it"><span class="chip ${vc(x.verdict)}">${esc(x.verdict)}</span> <b>${esc(x.item)}</b><div class="muted">${esc(x.reason)}・${esc(String(x.created_at).slice(0, 10))}</div></div>`).join("") || '<div class="muted">尚無查證紀錄</div>'}</div></div>
-      <div class="card sec"><h3>矛盾表（${c.length}）</h3><div class="list">${c.map(x => `<div class="it"><span class="chip ${x.status === "open" ? "y" : "n"}">${x.status === "open" ? "待查" : "已結案"}</span> <b>${esc(x.brand)}・${esc(x.topic)}</b>
-        <div style="font-size:14px;margin-top:4px"><span class="muted">說法 A：</span>${esc(x.side_a)}<br><span class="muted">說法 B：</span>${esc(x.side_b)}<br><span class="muted">判定：</span>${esc(x.verdict)}</div></div>`).join("")}</div></div>`;
-  },
-  news() {
-    const t = S.data.timeline, e = S.data.evidence, m = S.data.mentions, fb = S.f.brand;
-    const ok = x => !fb || x.brand === fb;
-    const opt = (v, l) => `<option value="${esc(v)}" ${v === fb ? "selected" : ""}>${esc(l)}</option>`;
-    return head("動態與來源") + `<div class="bar"><select data-f="brand">${opt("", "全部品牌")}${brands().map(b => opt(b, b)).join("")}</select></div>
-      <div class="card"><h3>時間軸</h3><div class="list">${t.filter(ok).map(x => `<div class="it"><span class="muted">${esc(x.date)}</span> <span class="chip n">${esc(x.kind)}</span> <b>${esc(x.brand || "")}</b> ${esc(x.title)}</div>`).join("") || '<div class="muted">沒有資料</div>'}</div></div>
-      <div class="card sec"><h3>社群聲量</h3><div class="list">${m.filter(ok).map(x => `<div class="it"><span class="muted">${esc(x.posted_at)}・${esc(x.platform)}</span> <span class="chip ${x.tone === "負面" ? "r" : x.tone === "正面" ? "g" : "n"}">${esc(x.tone)}</span> <b>${esc(x.brand)}</b> ${esc(x.gist)}${x.engagement ? `<span class="muted">（互動 ${num(x.engagement)}）</span>` : ""}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">原文</a>` : ""}</div>`).join("") || '<div class="muted">沒有資料</div>'}</div></div>
-      <div class="card sec"><h3>證據來源（${e.filter(ok).length}）</h3><div class="list">${e.filter(ok).map(x => `<div class="it">${gradeChip(x.level)} <b>${esc(x.title)}</b><div class="muted">${esc(x.brand || "")}・${esc(x.publisher || "")}・${esc(x.date || "日期不明")}${x.url ? ` ・<a href="${esc(x.url)}" target="_blank" rel="noopener">開啟</a>` : ""}</div>${x.claim ? `<div style="font-size:14px">${esc(x.claim)}</div>` : ""}</div>`).join("")}</div></div>`;
-  },
-  export() {
-    return head("匯出") + `<div class="grid g4">
-      <div class="card"><h3>完整 Excel</h3><p class="muted">品牌指標、門市、警示、查證、矛盾、時間軸、證據，一個檔案多個分頁。</p><button class="btn" data-xlsx="all">下載 Excel</button></div>
-      <div class="card"><h3>單一表格</h3><p class="muted">只要某一張表時用。</p><div class="bar">${[["brands", "品牌指標"], ["stores", "門市（目前篩選）"], ["alerts", "警示"], ["verify", "查證"], ["conflicts", "矛盾表"]].map(([k, l]) => `<button class="btn s" data-xlsx="${k}">${l}</button>`).join("")}</div></div>
-      <div class="card"><h3>自動排程</h3><p class="muted">每月 2 日凌晨 3 點自動擷取並查證，資料會自動更新到這裡。</p><a class="btn s" style="display:inline-block;text-decoration:none" href="${REPO}/actions" target="_blank" rel="noopener">查看排程紀錄</a></div></div>`;
+// ---- 各分頁有沒有資料、缺的原因 ----
+function why(s) {
+  const fc = s.budget?.firecrawl_out, noSite = (s.compare || []).filter(r => !r.url).map(r => r.brand);
+  return { fc, noSite, paid: fc ? "Firecrawl 點數用完（付費的地圖、搜尋熱度、社群、評論這次都沒取得），到 Firecrawl 後台加值後重跑" : "這次預算內沒排到付費查詢",
+    site: noSite.length ? `找不到 ${noSite.join("、")} 的官網（開案時填「官網網址」就能抓門市與菜單）` : "" };
+}
+function secInfo(s, k) {
+  if (!s || s.error) return ["none", ""];
+  const F = s.features || {}, W = why(s), cmp = s.compare || [], has = o => o && Object.keys(o).length;
+  const ok = (cond, part, reason) => cond ? ["ok", ""] : part ? ["part", reason] : ["none", reason];
+  const cnt = f => Object.values(F[f] || {}).filter(f).length;
+  switch (k) {
+    case "ov": case "alert": case "health": case "exp": case "src": return ["ok", ""];
+    case "cmp": { const n = cmpMetrics(s).length; return ok(n >= 4, n >= 1, n ? `只有 ${n} 個指標有 2 個以上品牌的數字。${W.fc ? W.paid : W.site}` : `沒有任何指標同時有 2 個品牌的數字。${W.fc ? W.paid + "。" : ""}${W.site}`); }
+    case "pos": { const n = Object.values(F.position || {}).filter(p => p.statement).length; return ok(n >= 2, n, "文字資料太少，描述不出定位"); }
+    case "price": { const b = Object.values(s._sku?.brands || {}), n = b.filter(x => x.main).length; return ok(n >= 2, n || b.some(x => x.items.length), n ? "只有部分品牌抓到菜單價格。" + W.site : "沒有抓到菜單價格。" + (W.site || W.paid)); }
+    case "rhy": { const n = cnt(r => r.hours || r.search_hourly?.hour || r.season_search || r.season_revenue); return ok(n >= 2, n, W.paid); }
+    case "rev": { const n = cnt(r => r.top_store?.analysis || r.store_gap); return ok(n >= 2, n, W.paid); }
+    case "voice": { const n = cmp.filter(r => r.mentions).length; return ok(n >= 2, n, "新聞與 PTT 找不到這些品牌的文章"); }
+    case "mkt": { const n = cnt(m => has(m.calendar)); return ok(n >= 2, n, "新聞、PTT、文章裡沒有找到行銷活動"); }
+    case "store": { const st = (s.official?.stores || []).length, mp = Object.values(s.maps || {}).some(m => (m?.rows || []).length); return ok(st && mp, st || mp, [W.site, mp ? "" : W.paid].filter(Boolean).join("；")); }
+    case "net": { const n = cnt(r => r.stores); return ok(n >= 2, n, "需要官網門市地址才能算商圈。" + W.site); }
+    case "mk": { const K = F.market || {}, pr = Object.values(K.produce || {}).some(v => v?.series), sg = (K.signals?.sizes || []).length; return ok(pr && sg, pr || sg || (K.signals?.entrants || []).length, pr ? "沒有找到市場規模說法" : "菜單沒有可對應批發行情的原料"); }
+    case "scale": { const n = cnt(g => g.listed || g.estimate || (g.reported_revenue || []).length || g.stores); return ok(n >= 2, n, "非上市櫃又沒有營收公開說法；門市數也沒抓到。" + W.site); }
+    case "fr": { const n = cnt(r => has(r.fees)); return ok(n >= 2, n, "官網與報導都沒有找到加盟金額"); }
+    case "bg": { const n = Object.values(s.background || {}).filter(v => v.company?.name).length; return ok(n >= 2, n, "商工登記找不到名稱含品牌字的公司"); }
+    case "tl": return ok((s.timeline?.rows || []).length >= 20, (s.timeline?.rows || []).length, "這次沒有時間軸資料");
   }
-};
-
-function alertHtml(a) {
-  return `<div class="alert"><span class="chip ${a.lv}">${a.lv === "r" ? "紅" : a.lv === "y" ? "黃" : "查"}</span><div><b>${esc(a.title)}</b><div class="muted">${esc(a.kind)}・${esc(a.body)}</div></div></div>`;
+  return ["ok", ""];
 }
+const DOT = { ok: "var(--ok)", part: "var(--yel)", none: "var(--line)" };
 
-function drawMap() {
-  const el = $("#map"); if (!el || !window.L) return;
-  if (map) { map.remove(); map = null; }
-  map = L.map(el, { scrollWheelZoom: false }).setView([23.7, 120.9], 7);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
-  const css = getComputedStyle(document.documentElement), pts = [];
-  for (const r of S.rows || []) {
-    if (r.lat == null) continue;
-    const c = css.getPropertyValue(["--b1", "--b2", "--b3", "--b4"][brands().indexOf(r.brand) % 4]).trim();
-    L.circleMarker([r.lat, r.lng], { radius: 6, color: c, fillColor: c, fillOpacity: .8, weight: 1 }).addTo(map)
-      .bindPopup(`<b>${esc(r.name)}</b><br>${esc(r.address)}<br>評分 ${num(r.rating, 1)}・${num(r.reviews)} 則`);
-    pts.push([r.lat, r.lng]);
-  }
-  if (pts.length) map.fitBounds(pts, { padding: [20, 20], maxZoom: 13 });
+function navHtml(s) {
+  const cases = (C.list || []).filter(r => r.has_summary);
+  const pick = cases.length ? `<select data-casesel class="casesel" aria-label="切換調查案件">${cases.map(r => `<option value="${esc(r.id)}"${r.id === C.sel ? " selected" : ""}>${esc(caseLabel(r))}</option>`).join("")}</select>` : "";
+  const scan = s?.plan === "scan";
+  const groups = NAV.map(([g, xs]) => `<div class="ng"><div class="ngt">${g}</div>${xs.map(([k, l, ic]) => {
+    const on = k === "cases" ? S.page === "cases" : S.page === "case" && C.tab === k, dis = k !== "cases" && (!s || scan && k !== "ov");
+    const [lv] = k === "cases" || !s || scan ? ["ok"] : secInfo(s, k), al = k === "alert" && s && !scan ? caseAlerts(s).filter(a => a.lv === "r").length : 0;
+    return `<button data-sec="${k}" class="${on ? "on" : ""}" ${dis ? "disabled" : ""}><span class="ic">${ic}</span>${l}${al ? `<span class="n">${al}</span>` : k !== "cases" && s && !scan && lv !== "ok" ? `<span class="sd" style="background:${DOT[lv]}" title="${lv === "part" ? "部分資料" : "沒有資料"}"></span>` : ""}</button>`; }).join("")}</div>`).join("");
+  return `<h1>市調中樞<small>多品牌市調系統</small></h1>${pick ? `<div class="muted" style="margin:0 8px 4px">目前案件</div>${pick}` : ""}<div class="nav">${groups}</div>
+    <div class="muted side-foot">${esc(S.user.email)}・<a href="#" data-logout>登出</a></div>`;
 }
 
-function sheet(kind) {
-  const d = S.data;
-  if (kind === "brands") return brands().map(b => Object.fromEntries([["品牌", b], ...Object.keys(MET).map(m => [MET[m][0] + "（" + MET[m][1] + "）", bobs(b, m)])]));
-  if (kind === "stores") return (S.page === "stores" && S.rows ? S.rows : storeRows()).map(r => ({ 品牌: r.brand, 門市: r.name, 地址: r.address, 縣市: r.county, 狀態: stLab(r.status)[0], 評分: r.rating, 評論數: r.reviews, 近60則平均: r.recent, "近60則1-2星占比": r.low, 緯度: r.lat, 經度: r.lng, 最後確認: r.last_seen }));
-  if (kind === "alerts") return alerts().map(a => ({ 燈號: { r: "紅", y: "黃", n: "待查" }[a.lv], 類別: a.kind, 品牌: a.brand, 警示: a.title, 說明: a.body }));
-  if (kind === "verify") return d.verifications.map(v => ({ 判讀: v.item, 結果: v.verdict, 理由: v.reason, 查證工具: v.model, 日期: String(v.created_at).slice(0, 10) }));
-  if (kind === "conflicts") return d.conflicts.map(c => ({ 品牌: c.brand, 主題: c.topic, 說法A: c.side_a, 說法B: c.side_b, 判定: c.verdict, 狀態: c.status === "open" ? "待查" : "已結案" }));
-  if (kind === "timeline") return d.timeline.map(t => ({ 日期: t.date, 品牌: t.brand, 類別: t.kind, 事件: t.title }));
-  if (kind === "evidence") return d.evidence.map(e => ({ 代碼: e.code, 品牌: e.brand, 標題: e.title, 發布者: e.publisher, 日期: e.date, 可信度: e.level, 重點: e.claim, 網址: e.url }));
-  return [];
+function render() {
+  const root = $("#root");
+  if (!S.user) { root.innerHTML = loginHtml(); return; }
+  const s = C.sel ? C.sum[C.sel] : null;
+  const main = S.page === "cases" ? VIEWS.cases() : caseView(s);
+  const tb = TABBAR.map(([k, l, ic]) => `<button data-sec="${k}" class="${(k === "cases" ? S.page === "cases" : k === "more" ? S.drawer : S.page === "case" && C.tab === k) ? "on" : ""}"><span class="ic">${ic}</span>${l}</button>`).join("");
+  const y = window.scrollY, sideTop = $("#side")?.scrollTop || 0;
+  root.innerHTML = `<div class="app"><aside id="side" class="${S.drawer ? "open" : ""}">${navHtml(s)}</aside>${S.drawer ? '<div class="scrim" data-scrim></div>' : ""}
+    <main id="main" class="fade">${main}</main><nav id="tabbar">${tb}</nav></div>`;
+  if ($("#side")) $("#side").scrollTop = sideTop;
+  if (render.keep) window.scrollTo(0, y); render.keep = false;
+  if (S.page === "case" && s && !s.error && (C.tab === "store" || C.printing)) setTimeout(drawCaseMap, 0);
 }
-function exportX(kind) {
-  if (!window.XLSX) { S.err = "匯出元件沒有載入，請重新整理頁面再試。"; render(); return; }
-  const NAMES = { brands: "品牌指標", stores: "門市", alerts: "警示", verify: "查證", conflicts: "矛盾表", timeline: "時間軸", evidence: "證據" };
-  const wb = XLSX.utils.book_new(), kinds = kind === "all" ? Object.keys(NAMES) : [kind];
-  for (const k of kinds) { const rows = sheet(k); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ 說明: "沒有資料" }]), NAMES[k]); }
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  XLSX.writeFile(wb, `市調中樞_${kind === "all" ? "完整" : NAMES[kind]}_${day}.xlsx`);
-}
+const rerender = () => { render.keep = true; render(); };
 
 async function caseCall(body) {
   const { data, error } = await sb.functions.invoke("mi-case", { body });
@@ -325,18 +334,203 @@ async function caseCall(body) {
 }
 async function loadCases(refresh = true) {
   clearTimeout(C.timer);
-  if (refresh) { try { await caseCall({ action: "refresh" }); } catch (e) { if (!/金鑰/.test(e.message)) C.msg = "更新進度失敗：" + e.message; else C.msg = "系統還沒接上 GitHub 金鑰，暫時無法開跑。"; } }
+  if (refresh) { try { await caseCall({ action: "refresh" }); } catch (e) { C.msg = /金鑰/.test(e.message) ? "系統還沒接上 GitHub 金鑰，暫時無法開跑。" : "更新進度失敗：" + e.message; } }
   const { data, error } = await sb.rpc("mi_cases");
-  C.list = error ? [] : data;
+  C.list = (error ? [] : data || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   if (error) C.msg = "讀取調查紀錄失敗：" + error.message;
-  if (S.page === "cases") render();
-  if ((C.list || []).some(r => r.status === "queued" || r.status === "running")) C.timer = setTimeout(() => S.page === "cases" && loadCases(), 45000);
+  if (!C.sel || !C.list.some(r => r.id === C.sel && r.has_summary)) {
+    const want = recall("mi_case"), pick = C.list.find(r => r.id === want && r.has_summary) || C.list.find(r => r.has_summary && r.status !== "failed" && r.brand) || C.list.find(r => r.has_summary);
+    if (pick) { await selectCase(pick.id, false); return; }
+  }
+  rerender();
+  if (C.list.some(r => r.status === "queued" || r.status === "running")) C.timer = setTimeout(() => loadCases(), 45000);
 }
-async function openCase(id) {
-  C.sel = id; C.tab = "ov"; C.hide = []; render();
-  if (!C.sum[id]) { const { data, error } = await sb.rpc("mi_case_summary", { p_id: id }); C.sum[id] = error ? { error: error.message } : data; }
-  render(); window.scrollTo(0, 0);
+async function selectCase(id, go = true) {
+  C.sel = id; C.hide = []; store("mi_case", id);
+  if (go) { S.page = "case"; C.tab = "ov"; }
+  render();
+  if (!C.sum[id]) { const { data, error } = await sb.rpc("mi_case_summary", { p_id: id }); C.sum[id] = error ? { error: error.message } : enrich(data); }
+  render(); if (go) window.scrollTo(0, 0);
+  if (C.list?.some(r => r.status === "queued" || r.status === "running")) { clearTimeout(C.timer); C.timer = setTimeout(() => loadCases(), 45000); }
 }
+function enrich(s) {
+  if (!s || s.plan === "scan") return s;
+  try { s._sku = skuAnalyze(s); } catch (e) { s._sku = { brands: {}, biz: BIZ.at(-1) }; console.warn(e); }
+  for (const r of s.compare || []) { const m = s._sku.brands[r.brand]?.main; r.main_entry = m?.min ?? null; r.main_median = m?.median ?? null; r.main_n = m?.n ?? null; }
+  return s;
+}
+
+const VIEWS = {
+  cases() {
+    const d = C.draft, inp = (k, lab, ph, req = "") => `<label>${lab}<input name="${k}" placeholder="${esc(ph)}" value="${esc(d[k] || "")}" autocomplete="off" ${req}></label>`;
+    const list = C.list;
+    const rows = !list ? '<div class="muted">讀取中…</div>' : !list.length ? '<div class="muted">還沒有調查，填上面表單開第一個。</div>' :
+      `<div class="tw"><table><tr><th>品牌</th><th>品類／區域</th><th>狀態</th><th>送出</th></tr>${list.map(r => { const [l, c] = ST[r.status] || [r.status, "n"];
+        return `<tr class="${r.id === C.sel ? "sel" : ""}"><td>${r.has_summary ? `<a href="#" data-case="${esc(r.id)}"><b>${esc(r.brand || r.category + " 品類掃描")}</b></a>` : `<b>${esc(r.brand || r.category || "")}</b>`}<div class="muted">${esc(r.competitors || "")}</div></td>
+        <td>${esc(r.category || "")}<div class="muted">${esc([r.region, r.sites].filter(Boolean).join("・"))}</div></td>
+        <td><span class="chip ${c}">${l}</span>${r.error ? `<div class="muted">${esc(r.error)}</div>` : ""}</td>
+        <td class="muted">${esc(new Date(r.created_at).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }))}</td></tr>`; }).join("")}</table></div>`;
+    const scan = d.mode === "scan";
+    const modes = `<div class="seg" role="tablist"><button type="button" data-cmode="full" class="${scan ? "" : "on"}">品牌深度調查</button><button type="button" data-cmode="scan" class="${scan ? "on" : ""}">品類全景掃描</button></div>
+      <p class="muted" style="margin:6px 0 12px">${scan ? "還不知道要比哪些品牌時用：輸入品類與地區，列出這一區的品牌排行，再勾選品牌開深度調查。約 1–3 分鐘。" : "已知品牌時用：一次跑完所有面向。官網網址有填，門市與菜單會準很多。"}</p>`;
+    return head("調查案件", `<button class="btn s" data-crefresh>更新進度</button>`) + `<div class="card">${modes}<form id="cf" class="form">
+      ${scan ? `${inp("category", "品類 *", "例如：手搖飲、火鍋、水餃", "required")}${inp("region", "地區", "例如：臺中市、新竹市東區")}` : `
+      ${inp("brand", "品牌名 *", "例如：八方雲集", "required")}${inp("official_url", "官網網址（建議填）", "https://…")}
+      ${inp("category", "品類（決定 SKU 分類表）", "例如：火鍋、手搖飲、水餃")}${inp("competitors", "競品（逗號分隔，建議 2–4 個）", "例如：四海遊龍, 鍋貼大王")}
+      ${inp("region", "主場縣市", "例如：臺中市")}${inp("sites", "想評估的行政區（逗號分隔）", "例如：臺中市太平區, 新竹市東區")}
+      ${inp("aliases", "品牌別名／簡稱（逗號分隔）", "例如：八方")}`}
+      <div style="display:flex;align-items:flex-end;gap:10px"><button class="btn" ${C.busy ? "disabled" : ""}>${C.busy ? "送出中…" : scan ? "開始掃描" : "開始調查"}</button></div></form>
+      ${C.msg ? `<div class="${C.msg.startsWith("✓") ? "ok" : "err"}">${esc(C.msg.replace(/^✓ /, ""))}</div>` : ""}
+      <p class="muted" style="margin:10px 0 0">深度調查涵蓋：決策摘要、品牌比較、定位客群、價格與 SKU、時段節奏、口碑、聲量、行銷、門市商圈、規模營收、加盟、市場原料、背景調查。付費查詢有每案上限，約 20–45 分鐘完成。</p></div>
+      <div class="sec"><div class="top"><h2 style="font-size:18px">調查紀錄</h2></div>${rows}</div>`;
+  }
+};
+
+// ---- 案件閱讀頁 ----
+function caseView(s) {
+  if (!C.sel) return head("市調中樞") + `<div class="card empty">${C.list ? '還沒有完成的調查。<br><br><button class="btn" data-sec="cases">開第一個調查</button>' : "讀取調查紀錄中…"}</div>`;
+  if (!s) return head("讀取中…") + '<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel" style="width:60%"></div></div>';
+  if (s.error) return head("讀取失敗") + `<div class="err">${esc(s.error)}</div>`;
+  if (s.plan === "scan") return scanView(s, C.sel);
+  const b = s.budget || {}, link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t || "");
+  const tbl = (cols, rows) => rows.length ? `<div class="tw"><table><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>` : '<div class="muted">這次沒有抓到資料</div>';
+  const tab = C.tab || "ov", sec = SECS.find(x => x.k === tab) || SECS[0], i = SECS.indexOf(sec);
+  const [lv, reason] = secInfo(s, tab);
+  const banner = lv !== "ok" && reason ? `<div class="${lv === "none" ? "err" : "warn"} no-print"><b>${lv === "none" ? "這一頁沒有資料" : "這一頁只有部分資料"}：</b>${esc(reason)}</div>` : "";
+  const body = C.printing ? SECS.filter(x => x.k !== "exp").map(x => `<h2 class="pbreak">${x.l}</h2>` + caseTab(s, C.sel, x.k, tbl, link)).join("") : caseTab(s, C.sel, tab, tbl, link);
+  const pn = `<div class="pager no-print">${i > 0 ? `<button class="btn s" data-sec="${SECS[i - 1].k}">← ${SECS[i - 1].l}</button>` : "<span></span>"}${i < SECS.length - 1 ? `<button class="btn s" data-sec="${SECS[i + 1].k}">${SECS[i + 1].l} →</button>` : ""}</div>`;
+  const filt = ["ov", "alert", "health", "tl", "src", "bg", "mk", "exp"].includes(tab) || C.printing ? "" : `<div class="no-print">${brandFilter(s)}</div>`;
+  return `<div class="crumb muted">${esc(sec.g)}</div>` + head(`${esc(sec.l)}<small class="h2s">${esc(s.brand)}${(s.competitors || []).length ? " vs " + esc(s.competitors.join("、")) : ""}</small>`) +
+    `<p class="muted" style="margin-top:-8px">${esc(s.category || "")}${s._sku ? `（SKU 分類表：${esc(s._sku.biz.name)}）` : ""}・主場 ${esc(s.region || "—")}・付費 NT$${num(b.spent_twd, 2)}／上限 ${num(b.limit_twd, 1)}</p>${banner}${filt}${body}${pn}`;
+}
+
+// ===== 決策摘要、警示、資料完整度、匯出、價格與 SKU =====
+function cmpMetrics(s, min = 2) { const rows = shown(s); return Object.keys(QM).filter(k => rows.filter(r => qv(k, r) != null).length >= min); }
+
+function caseAlerts(s) {
+  const out = [], F = s.features || {}, add = (lv, brand, kind, title, body) => out.push({ lv, brand, kind, title, body });
+  if (s.budget?.firecrawl_out) add("n", "", "資料", "付費資料這次沒取得", s.budget.firecrawl_out);
+  for (const r of s.compare || []) {
+    if (r.neg_share != null && r.mentions >= 10 && r.neg_share >= 0.15) add(r.neg_share >= 0.3 ? "r" : "y", r.brand, "聲量", `${r.brand}：負面聲量 ${Math.round(r.neg_share * 100)}%`, `新聞＋PTT ${num(r.mentions)} 則中的負面標題比例`);
+    if (r.trend_change != null && r.trend_change <= -0.25) add("y", r.brand, "聲量", `${r.brand}：搜尋熱度季減 ${Math.round(-r.trend_change * 100)}%`, "近一季 vs 前一季 Google 搜尋趨勢");
+    if (r.listed?.yoy_pct != null && r.listed.yoy_pct < -5) add(r.listed.yoy_pct < -15 ? "r" : "y", r.brand, "財務", `${r.brand}：月營收年減 ${num(-r.listed.yoy_pct, 1)}%`, `公開資訊觀測站 ${r.listed.month || ""}`);
+    const risk = Object.entries(r.risk || {}).filter(([k, v]) => v > 0 && /食安|勞動|裁罰|訴訟|加盟/.test(k));
+    if (risk.length) add("y", r.brand, "風險", `${r.brand}：風險新聞 ${risk.map(([k, v]) => k + " " + v).join("、")}`, "Google 新聞關鍵字，需點背景調查確認是否同一家");
+  }
+  for (const [b, m] of Object.entries(s.maps || {})) for (const x of m?.rows || []) if (x.rating && (x.reviews || 0) >= 20 && x.rating < 3.8) add(x.rating < 3.5 ? "r" : "y", b, "門市", `${x.name}：地圖 ${num(x.rating, 1)} 星`, `${num(x.reviews)} 則評論・${x.address || ""}`);
+  for (const [b, r] of Object.entries(F.reviews || {})) for (const x of [r.top_store, r.low_store]) { const a = x?.analysis; if (a?.low_share >= 0.15) add(a.low_share >= 0.25 ? "r" : "y", b, "口碑", `${x.store}：近期 1–2 星占 ${Math.round(a.low_share * 100)}%`, `抽樣 ${a.n} 則；負評主題：${(a.neg_themes || []).map(t => t.facet).join("、") || "—"}`); }
+  const ch = s.changes || {}; if ((ch.closed || []).length) add("y", s.brand, "門市", `${s.brand}：和上次比消失 ${ch.closed.length} 家門市`, ch.closed.slice(0, 5).map(x => x.name).join("、"));
+  for (const [b, m] of Object.entries(F.menu || {})) { const h = (m.hikes || []).filter(x => x.date && x.date >= new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10)); if (h.length) add("y", b, "價格", `${b}：近半年有 ${h.length} 則漲價報導`, h[0].title); }
+  for (const [b, r] of Object.entries(F.franchise || {})) if (r.dispute_news_n) add("y", b, "加盟", `${b}：加盟糾紛新聞 ${r.dispute_news_n} 則`, "見加盟分頁來源明細");
+  const w = { r: 0, y: 1, n: 2 }; return out.sort((a, b) => w[a.lv] - w[b.lv]);
+}
+const alertHtml = a => `<div class="alert"><span class="chip ${a.lv}">${a.lv === "r" ? "紅" : a.lv === "y" ? "黃" : "資料"}</span><div><b>${esc(a.title)}</b><div class="muted">${esc(a.kind)}・${esc(a.body)}</div></div></div>`;
+
+function decisionQs(s) {
+  const cmp = s.compare || [], me = cmp[0] || {}, F = s.features || {}, K = s._sku?.brands || {}, W = why(s);
+  const miss = t => ({ miss: true, t });
+  const q = [];
+  { const g = F.scale?.[me.brand] || {}, parts = [];
+    if (me.stores) parts.push(`官網門市 ${num(me.stores)} 家`);
+    if (g.listed) parts.push(`近 12 個月營收 ${num(g.listed.last12_twd / 1e8, 2)} 億（年增 ${num(g.listed.yoy * 100, 1)}%）`);
+    else if (g.estimate) parts.push(`推估年營業額 ${num(g.estimate.annual[0] / 1e8, 1)}–${num(g.estimate.annual[1] / 1e8, 1)} 億（C）`);
+    else if ((g.reported_revenue || [])[0]) parts.push(`媒體報導營收 ${num(g.reported_revenue[0].value / 1e8, 1)} 億`);
+    const nh = (s.news_history || {})[me.brand]; if (nh) { const ks = Object.keys(nh).sort(); if (ks.length >= 4) { const a = ks.slice(-5, -1).reduce((t, k) => t + nh[k].n, 0), b = ks.slice(0, 4).reduce((t, k) => t + nh[k].n, 0); if (b) parts.push(`新聞量近 4 季比前 4 季 ${a >= b ? "增加" : "減少"} ${Math.round(Math.abs(a / b - 1) * 100)}%`); } }
+    if (me.trend_change != null) parts.push(`搜尋熱度季變化 ${me.trend_change > 0 ? "+" : ""}${Math.round(me.trend_change * 100)}%`);
+    q.push(["這個品牌現在多大、在成長還是衰退？", "scale", parts.length ? { t: parts.join("；") + "。" } : miss("門市、營收、搜尋熱度都沒有數字。" + (W.site || W.paid))]); }
+  { const sc = scorecard(s).filter(x => x.total != null).sort((a, b) => b.total - a.total), i = sc.findIndex(x => x.brand === me.brand), mets = cmpMetrics(s);
+    q.push(["和對手比，我站在哪？", "cmp", i >= 0 && sc.length > 1 ? { t: `綜合評分 ${sc[i].total} 分，${sc.length} 個品牌中排第 ${i + 1}（${sc[i].n} 個面向）；可比較的指標 ${mets.length} 個。` } : mets.length ? { t: `有 ${mets.length} 個指標可以並排比較（${mets.slice(0, 4).map(k => QM[k][0]).join("、")}），但不足以算綜合評分。` } : miss("沒有任何指標同時有 2 個品牌的數字。" + (W.fc ? W.paid : W.site))]); }
+  { const x = K[me.brand]; q.push(["賣什麼、賣多少錢才對？", "price", x?.main ? { t: priceRead(s, me.brand) } : miss(x?.items?.length ? "抓到菜單但辨識不出主產品，請在價格頁檢查 SKU 分類。" : "沒有抓到菜單價格。" + (W.site || ""))]); }
+  { const r = F.reviews?.[me.brand], a = r?.top_store?.analysis, parts = [];
+    if (me.map_rating) parts.push(`主場 Google 地圖平均 ${num(me.map_rating, 2)} 星（${num(me.map_reviews)} 則）`);
+    if (a) { const fac = Object.entries(a.facets || {}).filter(([, v]) => v.score != null).sort((p, q) => p[1].score - q[1].score); if (fac.length) parts.push(`最弱面向「${fac[0][0]}」淨分 ${num(fac[0][1].score, 2)}，最強「${fac.at(-1)[0]}」${num(fac.at(-1)[1].score, 2)}`); parts.push(`1–2 星占 ${Math.round((a.low_share || 0) * 100)}%`); }
+    if (me.neg_share != null && me.mentions) parts.push(`新聞＋PTT 負面比例 ${Math.round(me.neg_share * 100)}%（${num(me.mentions)} 則）`);
+    q.push(["顧客滿不滿意、在抱怨什麼？", "rev", parts.length ? { t: parts.join("；") + "。" } : miss("沒有評分與評論。" + W.paid)]); }
+  { const n = F.network?.[me.brand], parts = [];
+    if (me.county_top?.length) parts.push(`門市最集中在 ${me.county_top.slice(0, 3).map(([c, v]) => `${c} ${v} 家`).join("、")}`);
+    if (n?.gaps?.length) parts.push(`競品有、自己沒有的行政區 ${n.gaps.length} 個（例如 ${n.gaps.slice(0, 3).map(g => g.d.replace(/^.{3}/, "")).join("、")}）`);
+    if (n?.overlap_share != null) parts.push(`和競品同區的門市 ${Math.round(n.overlap_share * 100)}%`);
+    q.push(["該開在哪裡、跟誰正面打？", "net", parts.length ? { t: parts.join("；") + "。" } : miss("需要官網門市地址才能分析。" + (W.site || ""))]); }
+  { const bg = s.background?.[me.brand]?.company, fr = F.franchise?.[me.brand], parts = [];
+    if (bg?.name) parts.push(`經營公司 ${bg.name}，資本額 ${num((bg.capital || 0) / 1e4)} 萬${bg.setup ? "，" + bg.setup.slice(0, 4) + " 年設立" : ""}`);
+    if (fr?.offers_franchise) { const t = fr.fees?.["總投資"] || fr.fees?.["加盟金"]; parts.push(`開放加盟${t ? `，${fr.fees["總投資"] ? "總投資" : "加盟金"} ${num(t.min, 1)}${t.max !== t.min ? "–" + num(t.max, 1) : ""} 萬` : ""}`); }
+    const risk = Object.entries(me.risk || {}).filter(([, v]) => v > 0); parts.push(risk.length ? `風險新聞 ${risk.map(([k, v]) => k + " " + v).join("、")}（需確認是否同一家）` : "食安、勞動、裁罰、訴訟、加盟糾紛新聞都沒查到");
+    q.push(["能不能合作、有沒有地雷？", "bg", { t: parts.join("；") + "。" }]); }
+  return q;
+}
+
+function overview(s, tbl) {
+  const me = (s.compare || [])[0] || {}, al = caseAlerts(s), K = s._sku?.brands?.[me.brand]?.main;
+  const tiles = [["官網門市", num(me.stores), "家", "store"], ["主產品進場價", num(K?.min), "元", "price"], ["主產品中位數", num(K?.median), "元", "price"], ["地圖評分", num(me.map_rating, 2), "星", "rev"],
+    ["聲量", num(me.mentions), "則", "voice"], ["負面比例", me.neg_share == null ? "—" : num(me.neg_share * 100), "%", "voice"], ["搜尋熱度", num(me.trend_avg), me.trend_change == null ? "" : `季 ${me.trend_change > 0 ? "+" : ""}${num(me.trend_change * 100)}%`, "cmp"], ["近 8 季新聞", num(me.news_8q), "則", "tl"]];
+  const qs = decisionQs(s), ins = insights(s), sc = scorecard(s);
+  const done = SECS.filter(x => !["ov", "alert", "health", "exp", "src"].includes(x.k)).map(x => secInfo(s, x.k)[0]), okN = done.filter(x => x === "ok").length;
+  return `<div class="grid tiles">${tiles.map(t => `<button class="card tile" data-sec="${t[3]}"><div class="muted">${t[0]}</div><div class="tv">${t[1]}<span class="muted"> ${t[2]}</span></div></button>`).join("")}</div>
+    <div class="card sec"><h3>六個決策問題</h3><div class="list">${qs.map(([qq, k, a], i) => `<div class="it qa"><div class="qn">${i + 1}</div><div><b>${qq}</b><div class="${a.miss ? "muted" : ""}" style="margin-top:2px">${a.miss ? "⚠ 缺資料：" : ""}${esc(a.t)}</div><a href="#" data-sec="${k}" class="more">看細節 →</a></div></div>`).join("")}</div></div>
+    <div class="grid g2 sec"><div class="card"><h3>紅黃燈（${al.filter(a => a.lv !== "n").length}）</h3>${al.slice(0, 4).map(alertHtml).join("") || '<div class="muted">目前沒有警示</div>'}${al.length > 4 ? `<p style="margin:8px 0 0"><a href="#" data-sec="alert">看全部 ${al.length} 則 →</a></p>` : ""}</div>
+      <div class="card"><h3>資料完整度</h3><div class="meter"><div style="width:${Math.round(okN / done.length * 100)}%"></div></div><p class="muted">${done.length} 個分析頁中 ${okN} 個有完整資料、${done.filter(x => x === "part").length} 個部分、${done.filter(x => x === "none").length} 個沒有。</p>${s.budget?.firecrawl_out ? `<div class="warn" style="margin:6px 0">${esc(s.budget.firecrawl_out)}</div>` : ""}<a href="#" data-sec="health">看缺什麼、怎麼補 →</a></div></div>
+    <div class="card sec list"><h3>重點發現（依數字自動整理）</h3>${ins.map(x => `<div class="it">${gradeChip(x.lv)} ${esc(x.t)}<div class="muted">來源：${esc(x.src)}</div></div>`).join("") || '<div class="muted">資料不足</div>'}</div>
+    <div class="card sec"><h3>綜合評分卡</h3>${stbl("sc", [["brand", "品牌", "", r => `<b style="color:${bcolOf(s, r.brand)}">●</b> ${esc(r.brand)}`], ...SCORE_DIMS.map((d, i) => [d[0], d[0], "num", r => { const v = r.dims[i][1]; return v == null ? "—" : `<span title="${v} 分" class="minibar" style="width:${Math.max(4, v * .6)}px;background:${bcolOf(s, r.brand)}"></span> ${v}`; }, r => r.dims[i][1]]), ["total", "綜合", "num", r => r.total == null ? "—" : `<b>${r.total}</b> <span class="muted">（${r.n} 面向）</span>`, r => r.total]], sc)}
+    <p class="muted">每個面向在這批品牌裡換算成 0–100（最好 100），綜合是有資料面向的平均，至少 3 個面向才算。只適合同一次調查內比較。</p></div>
+    ${historyBlock(s, tbl)}`;
+}
+
+function healthTab(s) {
+  const W = why(s), rows = SECS.filter(x => !["ov", "alert", "health", "exp"].includes(x.k)).map(x => { const [lv, r] = secInfo(s, x.k); return { ...x, lv, r }; });
+  const lab = { ok: ["有資料", "g"], part: ["部分", "y"], none: ["沒有", "r"] };
+  return `<div class="card"><h3>這次調查每一頁的資料狀態</h3><div class="tw"><table><tr><th>分析頁</th><th>狀態</th><th>缺的原因與補法</th></tr>${rows.map(x => `<tr><td style="white-space:nowrap"><a href="#" data-sec="${x.k}">${esc(x.l)}</a><div class="muted">${esc(x.g)}</div></td><td><span class="chip ${lab[x.lv][1]}">${lab[x.lv][0]}</span></td><td>${esc(x.r || "—")}</td></tr>`).join("")}</table></div></div>
+    <div class="card sec"><h3>怎麼讓下一次更完整</h3><ul>${[W.fc ? "Firecrawl 點數：" + W.fc : "", W.noSite.length ? `開案時填寫 ${W.noSite.join("、")} 的官網網址（系統自動找官網失敗時，門市、菜單、商圈、加盟都會缺）。` : "", (s.competitors || []).length < 2 ? "競品至少填 2 個，品牌比較的定位圖與排名才有意義。" : "", !s.category ? "填寫品類，價格頁才會用對的 SKU 分類表。" : ""].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join("") || "<li>這次資料已經完整。</li>"}</ul></div>`;
+}
+
+function expTab(s, id) {
+  return `<div class="grid g2"><div class="card"><h3>簡報</h3><p class="muted">決策摘要、品牌比較、主產品價格、口碑、商圈、加盟、背景調查，每頁附來源。</p><button class="btn" data-cppt="${esc(id)}">下載簡報（.pptx）</button></div>
+    <div class="card"><h3>資料檔</h3><p class="muted">Excel 含菜單 SKU 分類、主產品價格、各模組明細，一個分頁一張表。</p><div class="bar"><button class="btn" data-cxlsx="${esc(id)}">Excel</button><button class="btn s" data-ccsv="${esc(id)}">品牌比較 CSV</button><button class="btn s" data-cjson="${esc(id)}">完整 JSON</button></div></div>
+    <div class="card"><h3>列印／存 PDF</h3><p class="muted">把所有分析頁依決策順序排成一份，用瀏覽器存成 PDF。</p><button class="btn s" data-cprint>列印／存 PDF</button></div></div>`;
+}
+
+// 即時篩選：只換表格內容、不重畫輸入框，中文輸入法組字時不打斷（Mac、iPhone 都適用）
+const LIVE = {};
+function liveBox(key, ph) { return `<input type="search" class="live" data-live="${key}" placeholder="${esc(ph)}" value="${esc(C.live[key] || "")}" autocomplete="off" enterkeyhint="search">`; }
+function liveApply(key) { const el = document.querySelector(`[data-live-out="${key}"]`); if (el && LIVE[key]) el.innerHTML = LIVE[key](); }
+
+function priceTab(s, tbl, link) {
+  const K = s._sku || { brands: {} }, ns = shown(s).map(r => r.brand).filter(n => K.brands[n]);
+  const withMain = ns.filter(n => K.brands[n].main);
+  const reads = ns.map(n => { const x = K.brands[n], m = x.main;
+    return `<div class="card sec"><h3 style="color:${bcolOf(s, n)}">${esc(n)} ${gradeChip(m ? x.grade : "D")}</h3>
+      ${m ? `<div class="kv5">${[["進場價", m.min], ["P25", m.p25], ["中位數", m.median], ["P75", m.p75], ["最高", m.max]].map(([l, v]) => `<div><div class="muted">${l}</div><b>${num(v)}</b><span class="muted"> 元</span></div>`).join("")}</div>` : ""}
+      <p style="margin:8px 0 0;line-height:1.7">${esc(priceRead(s, n))}</p>
+      <div class="muted">全部 ${x.items.length} 項，計入主產品 ${x.core.length} 項，排除 ${x.excluded} 項（加購、飲料、甜點、多人分享、費用、未判定）。</div></div>`; }).join("");
+  // 主產品價格帶（箱形）
+  const mx = Math.max(1, ...withMain.map(n => K.brands[n].main.max)), W = 640, L = 120, sc = v => L + v / mx * (W - L - 40);
+  const box = withMain.length ? `<svg viewBox="0 0 ${W} ${withMain.length * 40 + 30}" style="width:100%;height:auto" role="img" aria-label="主產品價格帶">${withMain.map((n, i) => { const p = K.brands[n].main, y = i * 40 + 12;
+    return `<g><title>${esc(n)}：進場 ${p.min}、P25 ${p.p25}、中位數 ${p.median}、P75 ${p.p75}、最高 ${p.max}（${p.n} 項）</title><text x="${L - 8}" y="${y + 14}" font-size="13" text-anchor="end" fill="var(--ink)">${esc(n)}</text>
+      <line x1="${sc(p.min)}" x2="${sc(p.max)}" y1="${y + 9}" y2="${y + 9}" stroke="var(--sub)"/><rect x="${sc(p.p25)}" y="${y}" width="${Math.max(3, sc(p.p75) - sc(p.p25))}" height="18" rx="4" fill="${bcolOf(s, n)}" opacity=".75"/>
+      <line x1="${sc(p.median)}" x2="${sc(p.median)}" y1="${y - 3}" y2="${y + 21}" stroke="var(--ink)" stroke-width="2.5"/><text x="${sc(p.min) - 4}" y="${y + 13}" font-size="11" text-anchor="end" fill="var(--sub)">${p.min}</text><text x="${sc(p.max) + 4}" y="${y + 13}" font-size="11" fill="var(--sub)">${p.max}</text></g>`; }).join("")}
+    ${[0, .25, .5, .75, 1].map(t => `<text x="${sc(mx * t)}" y="${withMain.length * 40 + 26}" font-size="11" fill="var(--sub)" text-anchor="middle">${num(mx * t)}</text>`).join("")}</svg>
+    <p class="muted">只用主產品計算。色塊是中間一半主產品的價格（P25–P75），粗線是中位數，細線兩端是進場價與最高價。</p>` : '<div class="muted">沒有品牌辨識出主產品價格。</div>';
+  // 價格階梯：每個主產品一個點
+  const lad = withMain.length ? `<svg viewBox="0 0 ${W} ${withMain.length * 34 + 26}" style="width:100%;height:auto" role="img" aria-label="主產品價格階梯">${withMain.map((n, i) => { const y = i * 34 + 16;
+    return `<text x="${L - 8}" y="${y + 4}" font-size="13" text-anchor="end" fill="var(--ink)">${esc(n)}</text><line x1="${L}" x2="${W - 40}" y1="${y}" y2="${y}" stroke="var(--line)"/>` + K.brands[n].core.map(x => `<circle cx="${sc(x.price).toFixed(1)}" cy="${y}" r="5.5" fill="${bcolOf(s, n)}" fill-opacity=".55" stroke="${bcolOf(s, n)}"><title>${esc(x.name)}：${x.price} 元（${esc(x.cls)}）</title></circle>`).join(""); }).join("")}</svg>
+    <p class="muted">每個點是一個主產品，點越密代表那個價位品項越多；兩點之間的大空白就是價格斷層。滑鼠移上去（手機長按）看品名。</p>` : "";
+  // SKU 結構表
+  const clsAll = [...new Set(ns.flatMap(n => K.brands[n].cls.map(c => c.k)))];
+  const skuT = clsAll.length ? `<div class="tw"><table><tr><th>SKU 分類</th><th>角色</th>${ns.map(n => `<th>${esc(n)}</th>`).join("")}</tr>${clsAll.map(c => { const role = ns.map(n => K.brands[n].cls.find(x => x.k === c)).find(Boolean)?.role;
+    return `<tr><td>${esc(c)}</td><td><span class="chip ${ROLE[role]?.[1] || "n"}">${ROLE[role]?.[0] || ""}</span></td>${ns.map(n => { const x = K.brands[n].cls.find(y => y.k === c); return `<td class="num">${x ? `${x.n} 項（${Math.round(x.share * 100)}%）<div class="muted">${x.min === x.max ? num(x.min) : num(x.min) + "–" + num(x.max)} 元・中位 ${num(x.median)}</div>` : ""}</td>`; }).join("")}</tr>`; }).join("")}</table></div>` : '<div class="muted">沒有菜單品項</div>';
+  // 品項明細（可搜尋、篩選角色）
+  const all = ns.flatMap(n => K.brands[n].items.map(x => ({ ...x, b: n })));
+  LIVE.menu = () => { const q = (C.live.menu || "").trim().toLowerCase(), rf = C.live.menuRole || "";
+    const xs = all.filter(x => (!rf || x.role === rf) && (!q || (x.name + x.cls + x.b).toLowerCase().includes(q)));
+    const cap = !q && !rf && !C.live.menuAll && xs.length > 60;
+    return `<div class="muted" style="margin:6px 0">${xs.length} / ${all.length} 項${cap ? `，先顯示前 60 項 <a href="#" data-menuall>顯示全部</a>` : ""}</div>` + stbl("menu", [["b", "品牌", "", r => `<b style="color:${bcolOf(s, r.b)}">●</b> ${esc(r.b)}`], ["name", "品項"], ["price", "價格", "num", r => num(r.price)], ["cls", "SKU 分類"], ["role", "角色", "", r => `<span class="chip ${ROLE[r.role][1]}">${ROLE[r.role][0]}</span>`], ["why", "判定依據", "", r => `<span class="muted">${esc(r.why)}</span>`], ["via", "來源", "", r => r.url ? link(r.url, r.via) : esc(r.via)]], cap ? xs.slice(0, 60) : xs); };
+  const roles = Object.keys(ROLE).filter(r => all.some(x => x.role === r));
+  const detail = `<div class="bar" style="margin-top:6px">${liveBox("menu", "搜尋品項、分類或品牌")}<select data-menurole><option value="">全部角色</option>${roles.map(r => `<option value="${r}"${C.live.menuRole === r ? " selected" : ""}>${ROLE[r][0]}（${all.filter(x => x.role === r).length}）</option>`).join("")}</select></div><div data-live-out="menu">${LIVE.menu()}</div>`;
+  return `<div class="card"><h3>主產品價格判讀</h3><p class="muted">先依「${esc(K.biz?.name || "通用")}」分類表替每個品項標 SKU 分類與角色，價格只用主產品計算，加購、加料、飲料、甜點、多人分享、費用都不算，避免把 49 元加價品當成進場價。分類是關鍵字規則（信心 C），每項都列判定依據，看到分錯可在明細檢查。</p></div>
+    ${reads}<div class="card sec"><h3>主產品價格帶比較</h3>${box}</div>${lad ? `<div class="card sec"><h3>主產品價格階梯</h3>${lad}</div>` : ""}
+    <div class="card sec"><h3>SKU 結構（各分類品項數與價格）</h3>${skuT}</div>
+    <div class="card sec"><h3>菜單品項與 SKU 分類</h3>${detail}</div>${menuBlock(s, tbl, link)}`;
+}
+
 const BC = ["var(--b1)", "var(--b2)", "var(--b3)", "var(--b4)", "var(--sub)"];
 function trendSvg(t) {
   const ks = t?.keywords || [], sr = t?.series || {}; const n = Math.max(0, ...ks.map(k => (sr[k] || []).length));
@@ -412,10 +606,9 @@ function listedBlock(s, tbl) {
   return `<div class="card sec"><h3>上市櫃月營收（近 24 個月）</h3>${tbl([["ym", "月份"], ...names.flatMap(n => [[n, n + " 營收（百萬）", "num", r => { const x = lh[n].find(v => v.ym === r.ym); return x ? num(x.revenue_k / 1000, 1) : "—"; }], [n + "y", "年增", "num", r => { const x = lh[n].find(v => v.ym === r.ym); return x && x.yoy_pct != null ? num(x.yoy_pct, 1) + "%" : "—"; }]])], yms.map(ym => ({ ym })))}<p class="muted">來源：公開資訊觀測站每月營收彙總（信心 A）。</p></div>`;
 }
 // ===== 調查結果：分頁閱讀、圖表、篩選、匯出 =====
-const CTABS = [["ov", "總覽"], ["cmp", "品牌比較"], ["pos", "定位客群"], ["price", "價格菜單"], ["rhy", "時段節奏"], ["rev", "口碑細分"], ["voice", "聲量輿情"], ["mkt", "行銷日曆"], ["store", "門市與地圖"], ["net", "商圈網絡"], ["scale", "規模營收"], ["fr", "加盟"], ["mk", "市場原料"], ["bg", "背景調查"], ["tl", "時間軸"], ["src", "來源與方法"]];
 const FTABS = ["pos", "rev", "rhy", "net", "mkt", "scale", "fr", "mk"];
 const QM = {
-  stores: ["官網門市", r => r.stores, "家"], price: ["價格中位數", r => r.price?.median, "元"], mentions: ["新聞＋PTT 聲量", r => r.mentions, "則"],
+  stores: ["官網門市", r => r.stores, "家"], main_entry: ["主產品進場價", r => r.main_entry, "元"], main_median: ["主產品中位數", r => r.main_median, "元"], price: ["官網全品項中位數", r => r.price?.median, "元"], mentions: ["新聞＋PTT 聲量", r => r.mentions, "則"],
   neg_share: ["負面比例", r => r.neg_share == null ? null : r.neg_share * 100, "%"], trend_avg: ["搜尋熱度", r => r.trend_avg, ""],
   trend_change: ["搜尋熱度季變化", r => r.trend_change == null ? null : r.trend_change * 100, "%"], map_rating: ["地圖評分", r => r.map_rating, "星"],
   map_reviews: ["地圖評論數", r => r.map_reviews, "則"], ig_avg_likes: ["IG 平均讚", r => r.ig_avg_likes, ""], ig_followers: ["IG 粉絲", r => r.ig_followers, ""],
@@ -477,7 +670,7 @@ function svgBars(items, unit = "", w = 640) {
 function quadrant(s, kx, ky) {
   const pts = shown(s).map(r => ({ b: r.brand, x: qv(kx, r), y: qv(ky, r) })).filter(p => p.x != null && p.y != null);
   if (pts.length < 2) return `<div class="muted">這兩個指標有資料的品牌不到 2 個，換一組指標試試。</div>`;
-  const W = 640, H = 360, P = 50, xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const W = 560, H = 360, P = 50, xs = pts.map(p => p.x), ys = pts.map(p => p.y);
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = [Math.min(...ys), Math.max(...ys)], pad = (a, b) => (b - a) * 0.15 || Math.abs(a) * 0.2 || 1;
   const X = v => P + (v - (x0 - pad(x0, x1))) / ((x1 + pad(x0, x1)) - (x0 - pad(x0, x1))) * (W - 2 * P), Y = v => H - P - (v - (y0 - pad(y0, y1))) / ((y1 + pad(y0, y1)) - (y0 - pad(y0, y1))) * (H - 2 * P);
   const med = a => { const b = a.slice().sort((p, q) => p - q); return b[Math.floor(b.length / 2)]; }, mx = med(xs), my = med(ys);
@@ -526,7 +719,13 @@ function brandFilter(s) {
 function caseTab(s, id, tab, tbl, link) {
   const o = s.official || {}, b = s.budget || {};
   if (FTABS.includes(tab)) return featTab(s, tab, tbl, link);
-  if (tab === "ov") {
+  if (tab === "ov") return overview(s, tbl);
+  if (tab === "alert") { const list = caseAlerts(s), by = { r: "紅燈：需要馬上看", y: "黃燈：持續觀察", n: "資料提醒" };
+    return `<p class="muted">從這次調查的數字即時算出：評分低的門市、負評集中、搜尋熱度下滑、營收年減、風險與漲價新聞、加盟糾紛、門市消失。</p>` + (["r", "y", "n"].map(lv => { const xs = list.filter(a => a.lv === lv); return xs.length ? `<div class="card sec"><h3>${by[lv]}（${xs.length}）</h3>${xs.map(alertHtml).join("")}</div>` : ""; }).join("") || '<div class="card empty">這次調查沒有觸發任何警示。</div>'); }
+  if (tab === "health") return healthTab(s);
+  if (tab === "exp") return expTab(s, id);
+  if (tab === "price") return priceTab(s, tbl, link);
+  if (tab === "__old_ov") {
     const me = (s.compare || [])[0] || {}, sc = scorecard(s);
     const tiles = [["官網門市", num(me.stores), "家"], ["價格中位數", num(me.price?.median), "元"], ["聲量", num(me.mentions), "則"], ["負面比例", me.neg_share == null ? "—" : num(me.neg_share * 100), "%"],
       ["搜尋熱度", num(me.trend_avg), me.trend_change == null ? "" : `季 ${me.trend_change > 0 ? "+" : ""}${num(me.trend_change * 100)}%`], ["地圖評分", num(me.map_rating, 2), "星"],
@@ -539,12 +738,13 @@ function caseTab(s, id, tab, tbl, link) {
       ${historyBlock(s, tbl)}`;
   }
   if (tab === "cmp") {
-    const kx = C.qx || "stores", ky = C.qy || "mentions", km = C.qm || "stores";
-    const opt = (n, cur) => `<select data-${n}>${Object.entries(QM).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(v[0])}</option>`).join("")}</select>`;
+    const av2 = cmpMetrics(s, 2), av1 = cmpMetrics(s, 1), pref = ["main_median", "stores", "mentions", "map_rating", "trend_avg", "news_8q", "neg_share", "main_entry"].filter(k => av2.includes(k)).concat(av2);
+    const kx = av2.includes(C.qx) ? C.qx : pref[0], ky = av2.includes(C.qy) && C.qy !== kx ? C.qy : pref.find(k => k !== kx), km = av1.includes(C.qm) ? C.qm : (pref[0] || av1[0]);
+    const opt = (n, cur, ks) => `<select data-${n}>${ks.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(QM[k][0])}（${shown(s).filter(r => qv(k, r) != null).length} 個品牌）</option>`).join("")}</select>`;
     const pct = v => v == null ? "—" : (v > 0 ? "+" : "") + Math.round(v * 100) + "%";
     const price = p => p && p.items ? `${num(p.median)}（${num(p.p25)}–${num(p.p75)}，${num(p.items)} 項）` : "—";
     const table = stbl("cmp", [["brand", "品牌", "", r => `<span style="white-space:nowrap"><b style="color:${bcolOf(s, r.brand)}">●</b> ${r.url ? link(r.url, r.brand) : esc(r.brand)}</span>` + (r.site_error ? `<div class="muted">${esc(r.site_error)}</div>` : "")],
-      ["stores", "官網門市", "num", r => num(r.stores)], ["stores_home", "主場門市", "num", r => num(r.stores_home)], ["price", "價格中位數", "num", r => price(r.price), r => r.price?.median],
+      ["stores", "官網門市", "num", r => num(r.stores)], ["stores_home", "主場門市", "num", r => num(r.stores_home)], ["main_median", "主產品價格", "num", r => r.main_median == null ? "—" : `${num(r.main_median)}<div class="muted">進場 ${num(r.main_entry)}・${num(r.main_n)} 項</div>`, r => r.main_median],
       ["mentions", "聲量", "num", r => num(r.mentions)], ["neg_share", "負面", "num", r => r.neg_share == null ? "—" : Math.round(r.neg_share * 100) + "%"],
       ["trend_avg", "搜尋熱度", "num", r => r.trend_avg == null ? "—" : num(r.trend_avg) + `（季 ${pct(r.trend_change)}）`], ["map_rating", "地圖評分", "num", r => r.map_rating == null ? "—" : num(r.map_rating, 2) + `（${num(r.map_reviews)}）`],
       ["ig_avg_likes", "IG 讚／月發文", "num", r => r.ig_avg_likes == null ? "—" : num(r.ig_avg_likes) + "／" + num(r.ig_per_30d, 1)], ["fb_avg_reactions", "FB 互動／月發文", "num", r => r.fb_avg_reactions == null ? "—" : num(r.fb_avg_reactions) + "／" + num(r.fb_per_30d, 1)],
@@ -553,8 +753,9 @@ function caseTab(s, id, tab, tbl, link) {
       ["risk", "風險新聞", "num", r => num(qv("risk", r)), r => qv("risk", r)],
       ["listed", "月營收（年增）", "num", r => r.listed ? `${num((r.listed.revenue_k || 0) / 1000, 1)} 百萬（${num(r.listed.yoy_pct, 1)}%）` : "—", r => r.listed?.revenue_k]], shown(s));
     return `<div class="card"><h3>品牌 vs 競品總表（點欄位標題排序）</h3>${table}</div>
-      <div class="card sec"><h3>定位象限圖</h3><div class="bar">橫軸 ${opt("qx", kx)} 縱軸 ${opt("qy", ky)}</div>${quadrant(s, kx, ky)}</div>
-      <div class="card sec"><h3>單一指標排名</h3><div class="bar">${opt("qm", km)}</div>${svgBars(shown(s).map(r => ({ label: r.brand, v: qv(km, r), c: bcolOf(s, r.brand) })).sort((a, b) => (b.v ?? -1e9) - (a.v ?? -1e9)), " " + QM[km][2])}</div>
+      <div class="card sec"><h3>定位象限圖</h3>${av2.length >= 2 ? `<div class="bar">橫軸 ${opt("qx", kx, av2)} 縱軸 ${opt("qy", ky, av2.filter(k => k !== kx))}</div>${quadrant(s, kx, ky)}` : `<div class="muted">至少要有兩個指標、各有 2 個以上品牌的數字才能畫定位圖；這次只有 ${av2.length} 個（${av2.map(k => QM[k][0]).join("、") || "無"}）。${esc(why(s).fc ? why(s).paid : why(s).site)}</div>`}</div>
+      <div class="card sec"><h3>單一指標排名</h3>${km ? (() => { const xs = shown(s).map(r => ({ label: r.brand, v: qv(km, r), c: bcolOf(s, r.brand) })), has = xs.filter(x => x.v != null).sort((a, b) => b.v - a.v), miss = xs.filter(x => x.v == null);
+        return `<div class="bar">${opt("qm", km, av1)}</div>${svgBars(has, " " + QM[km][2])}${miss.length ? `<p class="muted">沒有數字的品牌：${miss.map(x => esc(x.label)).join("、")}</p>` : ""}`; })() : '<div class="muted">這次沒有任何指標有數字。</div>'}</div>
       <div class="card sec"><h3>搜尋熱度（近 5 年，每週）</h3>${trendSvg(s.trends)}</div>`;
   }
   if (tab === "tl") return timelineBlock(s, tbl, link) || '<div class="card muted">這次沒有時間軸資料（舊的調查要重新跑一次才有）。</div>';
@@ -588,7 +789,7 @@ function caseTab(s, id, tab, tbl, link) {
       ${hasPts ? `<div class="card sec"><h3>Google 地圖門市位置與評分</h3><div id="cmap" style="height:380px;border-radius:12px"></div><p class="muted">圓點顏色是品牌，點一下看評分。</p></div>` : ""}
       <div class="card sec list"><h3>地圖評分明細</h3>${mp || '<div class="muted">這次沒有地圖資料</div>'}</div>
       <div class="card sec"><h3>和上次調查比</h3>${chg}</div>
-      <div class="card sec"><h3>${esc(s.brand)} 官網門市（${num((o.stores || []).length)} 家）</h3>${stbl("st", [["name", "門市"], ["address", "地址"], ["phone", "電話"]], o.stores || [])}</div>
+      <div class="card sec"><h3>${esc(s.brand)} 官網門市（${num((o.stores || []).length)} 家）</h3>${(o.stores || []).length ? liveBox("store", "搜尋門市名稱或地址") + `<div data-live-out="store">${(LIVE.store = () => { const q = (C.live.store || "").trim().toLowerCase(), xs = (o.stores || []).filter(r => !q || ((r.name || "") + (r.address || "")).toLowerCase().includes(q)); return `<div class="muted" style="margin:6px 0">${xs.length} / ${o.stores.length} 家</div>` + stbl("st", [["name", "門市"], ["address", "地址"], ["phone", "電話"]], xs); })()}</div>` : `<div class="muted">${esc(why(s).site || "官網沒有抓到門市清單")}</div>`}</div>
       <div class="card sec list"><h3>競品官網門市</h3>${Object.entries(s.competitor_stores || {}).map(([b, xs]) => `<details><summary>${esc(b)}（${xs.length} 家）</summary>${tbl([["name", "門市"], ["address", "地址"]], xs)}</details>`).join("") || '<div class="muted">沒有資料</div>'}</div>`;
   }
   if (tab === "src") {
@@ -758,16 +959,13 @@ function menuBlock(s, tbl, link) {
     ["combo", "套餐", "num", r => r.combo?.n ? num(r.combo.median) + `（${r.combo.n}）` : "—"], ["launch_per_q", "每季新品報導", "num", r => num(lpq(r), 1), r => lpq(r)], ["hikes", "漲價新聞", "num", r => num((r.hikes || []).length)], ["grade", "信心", "", r => gradeChip(r.grade || "C")]], ns.map(n => ({ n, ...M[n] })));
   const det = ns.map(n => { const m = M[n], ch = CH[n] || {};
     const chg = ch.first ? "第一次記錄菜單，下次調查會比對漲價與新品" : ch.incomparable ? ch.note : ch.compared != null ? `和上次比對 ${ch.compared} 項：漲價 ${ch.up.length}、降價 ${ch.down.length}、新增 ${ch.added.length}、下架 ${ch.removed.length}` : "";
-    return `<details><summary><b>${esc(n)}</b>：品類結構、漲價與新品${m.note ? "（" + esc(m.note) + "）" : ""}</summary>
-      ${Object.keys(m.cats || {}).length ? svgBars(Object.entries(m.cats).map(([k, v]) => ({ label: k + "（中位 " + num(v.median) + "）", v: v.share * 100, c: bcolOf(s, n) })), "%") : ""}
-      ${m.addon?.n ? `<div class="muted">加料／加購 ${m.addon.n} 項，${num(m.addon.min)}–${num(m.addon.max)} 元</div>` : ""}
+    return `<details><summary><b>${esc(n)}</b>：漲價 ${(m.hikes || []).length} 則、新品報導 ${(m.launches || []).length} 則${m.note ? "（" + esc(m.note) + "）" : ""}</summary>
       ${Object.keys(m.launch_per_q || {}).length ? "<h4>每季新品相關報導則數</h4>" + colChart(Object.values(m.launch_per_q), Object.keys(m.launch_per_q), bcolOf(s, n), " 則") : ""}
       ${Object.keys(m.season_mix || {}).length ? `<div class="muted">新品季節分布：${Object.entries(m.season_mix).map(([k, v]) => esc(k) + " " + v).join("、")}</div>` : ""}
       ${chg ? `<div class="it"><b>菜單變化：</b>${esc(chg)}${(ch.up || []).length ? "<br>漲價：" + ch.up.slice(0, 10).map(x => `${esc(x.name)} ${x.from}→${x.to}`).join("、") : ""}</div>` : ""}
       ${(m.hikes || []).map(x => `<div class="it">漲價 ${fdate(x.date)}${x.amount ? `（${x.amount} 元）` : ""} ${link(x.url, x.title)}</div>`).join("")}
       ${(m.launches || []).slice(0, 12).map(x => `<div class="it">新品 ${fdate(x.date)}${x.season ? ` <span class="chip n">${esc(x.season)}</span>` : ""} ${link(x.url, x.title)}</div>`).join("")}</details>`; }).join("");
-  return `<div class="card sec"><h3>價格結構總表</h3>${sum}<p class="muted">入門價是最便宜的 10% 品項；相對定位是和競品中位數相比。文章補的品項來自網路文章裡「品名＋價格」的說法（信心 C）。</p></div>
-    ${band ? `<div class="card sec"><h3>價格帶分布（各品牌品項占比）</h3>${band}</div>` : ""}<div class="card sec list"><h3>品類結構、漲價、新品節奏</h3>${det}</div>`;
+  return `<div class="card sec list"><h3>漲價、新品節奏與菜單變化</h3>${det}</div>`;
 }
 
 // ===== 品類全景掃描 =====
@@ -792,7 +990,7 @@ function scanView(s, id) {
   const dc = (x.district_competition || []).slice(0, 15);
   return head(esc(s.brand), "") + `<p class="muted" style="margin-top:-4px">地圖點位 ${num(x.places)} 個・歸成 ${num(x.brands)} 個品牌（${num(x.chains)} 個連鎖）・付費 NT$${num(b.spent_twd, 2)}（上限 ${num(b.limit_twd, 1)}）</p>
     <div class="card"><b>勾選想深入的品牌</b>（第一個當主品牌、其餘當競品，最多 5 個）：${pk.length ? pk.map(esc).join("、") : '<span class="muted">尚未勾選</span>'}
-      <div class="bar" style="margin-top:8px"><button class="btn" data-sgo="${esc(id)}" ${pk.length ? "" : "disabled"}>用勾選的品牌開完整調查</button><button class="btn s" data-cback>← 回調查列表</button></div>
+      <div class="bar" style="margin-top:8px"><button class="btn" data-sgo="${esc(id)}" ${pk.length ? "" : "disabled"}>用勾選的品牌開完整調查</button><button class="btn s" data-sec="cases">← 回調查案件</button></div>
       <p class="muted">${esc(x.note || "")}</p></div>
     ${sc ? `<div class="card sec"><h3>評論量 × 評分</h3>${sc}</div>` : ""}
     <div class="card sec"><h3>地圖樣本品牌排行（點欄位排序）</h3>${t1}</div>
@@ -801,22 +999,6 @@ function scanView(s, id) {
     ${(x.errors || []).length ? `<div class="card sec muted">部分步驟沒完成：${x.errors.map(esc).join("；")}</div>` : ""}`;
 }
 
-function caseDetail(id) {
-  const s = C.sum[id], back = `<button class="btn s" data-cback>← 回調查列表</button>`;
-  if (!s) return head("讀取中…", back);
-  if (s.error) return head("讀取失敗", back) + `<div class="err">${esc(s.error)}</div>`;
-  if (s.plan === "scan") return scanView(s, id);
-  const b = s.budget || {}, link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t || "");
-  const tbl = (cols, rows) => rows.length ? `<div class="tw"><table><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>` : '<div class="muted">這次沒有抓到資料</div>';
-  const tab = C.tab || "ov";
-  const tabs = `<div class="ctabs no-print">${CTABS.map(([k, l]) => `<button data-ctab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-  const exp = `<div class="bar no-print"><button class="btn" data-cppt="${esc(id)}">下載簡報</button><button class="btn s" data-cxlsx="${esc(id)}">Excel</button><button class="btn s" data-ccsv="${esc(id)}">CSV</button><button class="btn s" data-cjson="${esc(id)}">JSON</button><button class="btn s" data-cprint>列印／存 PDF</button>${back}</div>`;
-  const body = C.printing ? CTABS.map(([k, l]) => `<h2 class="pbreak">${l}</h2>` + caseTab(s, id, k, tbl, link)).join("") : caseTab(s, id, tab, tbl, link);
-  const fcOut = b.firecrawl_out ? `<div class="err no-print">${esc(b.firecrawl_out)}</div>` : "";
-  return head(esc(s.brand) + " 調查結果", "") + fcOut + exp +
-    `<p class="muted" style="margin-top:-4px">${esc(s.category || "")}・競品 ${esc((s.competitors || []).join("、") || "未填")}・主場 ${esc(s.region || "—")}・付費 NT$${num(b.spent_twd, 2)}（上限 ${num(b.limit_twd, 1)}）</p>
-    ${tabs}${["ov", "tl", "src", "bg", "mk"].includes(tab) && !C.printing ? "" : `<div class="no-print">${brandFilter(s)}</div>`}${body}`;
-}
 
 function caseRows(s) {
   return (s.compare || []).map(r => ({ 品牌: r.brand, 官網: r.url, 官網門市: r.stores, 主場門市: r.stores_home, 價格中位數: r.price?.median, 價格P25: r.price?.p25, 價格P75: r.price?.p75, 品項數: r.price?.items, 價格來源: r.price_source, 聲量: r.mentions, 負面比例: r.neg_share, 搜尋熱度: r.trend_avg, 搜尋熱度季變化: r.trend_change, 地圖評分: r.map_rating, 地圖評論數: r.map_reviews, IG平均讚: r.ig_avg_likes, IG月發文: r.ig_per_30d, IG粉絲: r.ig_followers, FB平均互動: r.fb_avg_reactions, FB月發文: r.fb_per_30d, Meta廣告: r.ads_own, 投放中: r.ads_active, 近8季新聞: r.news_8q, 公司: r.company?.name, 統編: r.company?.id, 資本額: r.company?.capital, 設立: r.company?.setup, 風險新聞: qv("risk", r), 上市櫃代號: r.listed?.code, 當月營收千元: r.listed?.revenue_k, 營收年增: r.listed?.yoy_pct }));
@@ -840,6 +1022,8 @@ async function exportPpt(id) {
   sl.addText(`${s.brand} 品牌與競品調查`, { x: .7, y: 2.4, w: 12, h: 1, fontSize: 40, bold: true, color: "FFFFFF", ...f });
   sl.addText(`${s.category || ""}｜競品：${(s.competitors || []).join("、")}｜主場：${s.region || "—"}`, { x: .7, y: 3.5, w: 12, h: .5, fontSize: 18, color: "E6F4F2", ...f });
   sl.addText(`調查日期 ${date}｜資料皆附來源，信心等級 A–D`, { x: .7, y: 4.1, w: 12, h: .5, fontSize: 14, color: "E6F4F2", ...f });
+  sl = P.addSlide(); title(sl, "六個決策問題", "每一題的答案都來自本次調查數字，缺資料時直接標示");
+  sl.addText(decisionQs(s).map(([q, , a], i) => [{ text: `${i + 1}. ${q}`, options: { bold: true, breakLine: true } }, { text: (a.miss ? "缺資料：" : "") + a.t, options: { breakLine: true } }]).flat(), { x: .6, y: 1.4, w: 12.2, h: 5.5, fontSize: 12, fit: "shrink", color: ink, valign: "top", paraSpaceAfter: 4, ...f });
   const ins = insights(s);
   sl = P.addSlide(); title(sl, "重點發現", "系統依數字自動整理，每一句都可在介面追到來源");
   sl.addText(ins.slice(0, 9).map(x => ({ text: `[${x.lv}] ${x.t}`, options: { bullet: true, breakLine: true } })), { x: .6, y: 1.5, w: 12.2, h: 5.4, fontSize: 15, color: ink, valign: "top", paraSpaceAfter: 6, ...f });
@@ -875,8 +1059,10 @@ async function exportPpt(id) {
   const tops = { border: { type: "solid", color: "E3E6EC", pt: 1 }, color: ink, ...f };
   if (F.position) { sl = P.addSlide(); title(sl, "品牌定位與客群", "從新聞、PTT、網路文章、官網、評論統計客群／情境／個性提及比例（信心 C）");
     sl.addText(E(F.position).map(([b, p]) => ({ text: `${b}：${p.statement || "資料不足"}${(p.words || []).length ? "｜特有詞：" + p.words.slice(0, 6).map(w => w.w).join("、") : ""}`, options: { bullet: true, breakLine: true } })), { x: .6, y: 1.5, w: 12.2, h: 5.3, fontSize: 15, color: ink, valign: "top", paraSpaceAfter: 8, ...f }); }
-  if (F.menu) { sl = P.addSlide(); title(sl, "價格結構", "入門價＝最便宜 10% 品項；相對定位＝和競品中位數比");
-    sl.addTable(tb(E(F.menu).map(([b, m]) => [b, m.items_n, m.entry, m.median, m.main_band ? `${m.main_band}（${Math.round((m.main_share || 0) * 100)}%）` : "—", m.tier || "—", m.combo?.n ? m.combo.median : "—", lpq(m) == null ? "—" : lpq(m).toFixed(1), (m.hikes || []).length]), ["品牌", "品項", "入門價", "中位數", "主力價格帶", "相對定位", "套餐中位", "每季新品報導", "漲價新聞"]), { x: .5, y: 1.5, w: 12.3, fontSize: 13, ...tops }); }
+  const SK = s._sku?.brands || {}; const skb = Object.entries(SK).filter(([, x]) => x.main);
+  if (skb.length) { sl = P.addSlide(); title(sl, "主產品價格", `依「${s._sku.biz.name}」SKU 分類，只計主產品；加購、飲料、甜點、多人分享、費用不計`);
+    sl.addTable(tb(skb.map(([b, x]) => [b, x.core.length, x.main.min, x.main.p25, x.main.median, x.main.p75, x.main.max, x.share_per ? `${x.share_per.min}–${x.share_per.max}` : "—", x.basis.slice(0, 8)]), ["品牌", "主產品數", "進場價", "P25", "中位數", "P75", "最高", "多人人均", "計算依據"]), { x: .5, y: 1.5, w: 12.3, fontSize: 13, ...tops });
+    sl.addText(skb.map(([b]) => ({ text: `${b}：${priceRead(s, b)}`, options: { bullet: true, breakLine: true } })), { x: .5, y: 1.6 + 0.45 * (skb.length + 1), w: 12.3, h: 5.2 - 0.45 * (skb.length + 1), fontSize: 11, fit: "shrink", color: ink, valign: "top", ...f }); }
   const hs = E(F.rhythm).filter(([, r]) => r.search_hourly?.hour);
   if (hs.length) { sl = P.addSlide(); title(sl, "一天中什麼時候被搜尋", "近 7 天每小時 Google 搜尋熱度，台灣時間（信心 C，代替地圖熱門時段）");
     sl.addChart(P.ChartType.line, hs.map(([b, r]) => ({ name: b, labels: [...Array(24).keys()].map(String), values: r.search_hourly.hour.map(v => v ?? 0) })), { x: .5, y: 1.5, w: 12.3, h: 5.3, chartColors: COL, showLegend: true, legendPos: "b", legendFontFace: "Microsoft JhengHei", lineDataSymbol: "none" }); }
@@ -933,8 +1119,9 @@ function exportCase(id) {
   add("搜尋重點", Object.entries(s.search || {}).flatMap(([tag, xs]) => xs.map(x => ({ 面向: tag, ...x }))));
   add("新聞", s.news || []); add("PTT", s.ptt || []); add("公司登記", s.registry || []);
   const F = s.features || {}, E = o => Object.entries(o || {});
-  if (F.menu) { add("價格結構", E(F.menu).map(([b, m]) => ({ 品牌: b, 品項數: m.items_n, 文章補: m.from_articles, 入門價: m.entry, 中位數: m.median, P25: m.p25, P75: m.p75, 主力價格帶: m.main_band, 主力占比: m.main_share, 相對競品: m.index, 定位: m.tier, 每季新品: m.launch_per_q, 漲價新聞: (m.hikes || []).length, 信心: m.grade })));
-    add("菜單分類", E(F.menu).flatMap(([b, m]) => (m.items || []).map(x => ({ 品牌: b, 品項: x.name, 價格: x.price, 分類: x.cat, 來源: x.via, 網址: x.url })))); }
+  const SK = s._sku?.brands || {};
+  add("主產品價格", E(SK).map(([b, x]) => ({ 品牌: b, 業態分類表: s._sku.biz.name, 計算依據: x.basis, 主產品數: x.core.length, 進場價: x.main?.min, 進場品項: x.main?.entry_item, P25: x.main?.p25, 中位數: x.main?.median, P75: x.main?.p75, 最高: x.main?.max, 多人人均下限: x.share_per?.min, 多人人均上限: x.share_per?.max, 加購最低: x.addon?.min, 加購最高: x.addon?.max, 判讀: priceRead(s, b), 信心: x.main ? x.grade : "D" })));
+  add("菜單SKU分類", E(SK).flatMap(([b, x]) => x.items.map(i => ({ 品牌: b, 品項: i.name, 價格: i.price, SKU分類: i.cls, 角色: ROLE[i.role][0], 計入主產品: x.core.includes(i) ? "是" : "否", 判定依據: i.why, 來源: i.via, 網址: i.url }))));
   if (F.position) add("定位客群", E(F.position).map(([b, p]) => ({ 品牌: b, 定位描述: p.statement, 文章數: p.docs, 特有詞: (p.words || []).slice(0, 15).map(w => w.w).join("、"),
     ...Object.fromEntries(["audience", "scenario", "persona"].flatMap(k => E(p[k]).map(([c, v]) => [c, v.share]))) })));
   if (F.reviews) add("口碑面向", E(F.reviews).flatMap(([b, r]) => [["評論最多", r.top_store], ["評分最低", r.low_store]].filter(([, x]) => x?.analysis).flatMap(([lab, x]) => E(x.analysis.facets).map(([f, v]) => ({ 品牌: b, 門市類型: lab, 門市: x.store, 面向: f, 提及率: v.share, 正評: v.pos, 負評: v.neg, 淨分: v.score, 抽樣則數: x.analysis.n })))));
@@ -949,65 +1136,75 @@ function exportCase(id) {
 }
 
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-scrim]")) { S.drawer = false; rerender(); return; }
+  const nv = e.target.closest("[data-sec]");
+  if (nv) { e.preventDefault(); const k = nv.dataset.sec;
+    if (k === "more") { S.drawer = !S.drawer; rerender(); return; }
+    S.drawer = false;
+    if (k === "cases") { S.page = "cases"; render(); window.scrollTo(0, 0); loadCases(); return; }
+    S.page = "case"; C.tab = k; store("mi_tab", k); render(); window.scrollTo(0, 0); return; }
   const sm = e.target.closest("[data-cmode],[data-sgo]");
   if (sm) { e.preventDefault();
-    if (sm.dataset.cmode) { C.draft.mode = sm.dataset.cmode; C.msg = ""; render(); return; }
+    if (sm.dataset.cmode) { C.draft.mode = sm.dataset.cmode; C.msg = ""; rerender(); return; }
     const id = sm.dataset.sgo, x = C.sum[id]?.scan || {}, pk = (C.pick || {})[id] || [];
     C.draft = { mode: "full", brand: pk[0] || "", competitors: pk.slice(1).join(", "), category: x.category || "", region: x.region || "" };
-    C.msg = "✓ 已帶入勾選的品牌，確認後按「開始調查」。官網網址可留空，系統會自動找。"; C.sel = null; render(); window.scrollTo(0, 0); return; }
-  const cx = e.target.closest("[data-ctab],[data-hb],[data-cs],[data-cppt],[data-ccsv],[data-cjson],[data-cprint]");
+    C.msg = "✓ 已帶入勾選的品牌，確認後按「開始調查」。官網網址建議填上，門市與菜單會準很多。"; S.page = "cases"; render(); window.scrollTo(0, 0); return; }
+  const cx = e.target.closest("[data-hb],[data-cs],[data-cppt],[data-ccsv],[data-cjson],[data-cprint],[data-cxlsx]");
   if (cx) { e.preventDefault(); const d = cx.dataset;
-    if (d.ctab) { C.tab = d.ctab; render(); window.scrollTo(0, 0); }
-    else if (d.hb) { C.hide = C.hide || []; C.hide = C.hide.includes(d.hb) ? C.hide.filter(x => x !== d.hb) : [...C.hide, d.hb]; render(); }
-    else if (d.cs) { const [t, k] = d.cs.split("|"); C.sort = C.sort || {}; const cur = C.sort[t]; C.sort[t] = { k, d: cur && cur.k === k ? -cur.d : -1 }; render(); }
-    else if (d.cppt) { cx.disabled = true; cx.textContent = "產生中…"; exportPpt(d.cppt).finally(() => render()); }
-    else if (d.ccsv) exportCsv(d.ccsv); else if (d.cjson) exportJson(d.cjson); else if ("cprint" in d) printCase();
+    if (d.hb) { C.hide = C.hide || []; C.hide = C.hide.includes(d.hb) ? C.hide.filter(x => x !== d.hb) : [...C.hide, d.hb]; rerender(); }
+    else if (d.cs) { const [tb, k] = d.cs.split("|"); C.sort = C.sort || {}; const cur = C.sort[tb]; C.sort[tb] = { k, d: cur && cur.k === k ? -cur.d : -1 };
+      const out = cx.closest("[data-live-out]"); if (out) liveApply(out.dataset.liveOut); else rerender(); }
+    else if (d.cppt) { cx.disabled = true; cx.textContent = "產生中…"; exportPpt(d.cppt).finally(() => rerender()); }
+    else if (d.cxlsx) exportCase(d.cxlsx); else if (d.ccsv) exportCsv(d.ccsv); else if (d.cjson) exportJson(d.cjson); else if ("cprint" in d) printCase();
     return; }
-  const ct = e.target.closest("[data-case],[data-cback],[data-crefresh],[data-cxlsx]");
+  if (e.target.closest("[data-menuall]")) { e.preventDefault(); C.live.menuAll = true; liveApply("menu"); return; }
+  const ct = e.target.closest("[data-case],[data-crefresh],[data-logout]");
   if (ct) { e.preventDefault();
-    if (ct.dataset.case) openCase(ct.dataset.case);
-    else if (ct.hasAttribute("data-cback")) { C.sel = null; render(); }
+    if (ct.dataset.case) selectCase(ct.dataset.case);
     else if (ct.hasAttribute("data-crefresh")) { C.msg = ""; loadCases(); }
-    else if (ct.dataset.cxlsx) exportCase(ct.dataset.cxlsx);
-    return; }
-  const t = e.target.closest("[data-go],[data-reload],[data-logout],[data-xlsx],[data-sort]"); if (!t) return;
-  if (t.dataset.go) { e.preventDefault(); S.page = t.dataset.go; C.sel = null; try { localStorage.setItem("mi_page", S.page); } catch (_) {} render(); window.scrollTo(0, 0); if (S.page === "cases") loadCases(); }
-  else if (t.hasAttribute("data-reload")) load();
-  else if (t.hasAttribute("data-logout")) { e.preventDefault(); sb.auth.signOut(); }
-  else if (t.dataset.xlsx) exportX(t.dataset.xlsx);
-  else if (t.dataset.sort) { const k = t.dataset.sort; S.f.dir = S.f.sort === k ? -S.f.dir : 1; S.f.sort = k; render(); }
+    else if (ct.hasAttribute("data-logout")) sb.auth.signOut(); }
 });
-document.addEventListener("change", e => { for (const k of ["qx", "qy", "qm"]) if (e.target.matches(`[data-${k}]`)) { C[k] = e.target.value; render(); return; } if (e.target.matches("[data-tg]")) { C.tg = e.target.value; render(); return; } if (e.target.matches("[data-tk]")) { C.tk = e.target.value; render(); return; } const k = e.target.dataset?.f; if (k && k !== "q") { S.f[k] = e.target.value; render(); } });
-let qt; document.addEventListener("input", e => { if (e.target.dataset?.f === "q") { S.f.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => { const pos = e.target.selectionStart; render(); const i = $('[data-f="q"]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250); } });
-document.addEventListener("input", e => { const f = e.target.closest("#cf"); if (f && e.target.name) C.draft[e.target.name] = e.target.value;
-  const a = e.target.dataset?.assume; if (a != null) { C.assume = C.assume || {}; const v = parseFloat(e.target.value), st = C.sum[C.sel]?.features?.scale?.[a]?.stores, out = document.querySelector(`[data-assume-out="${CSS.escape(a)}"]`);
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.matches("[data-casesel]")) { selectCase(el.value); return; }
+  for (const k of ["qx", "qy", "qm"]) if (el.matches(`[data-${k}]`)) { C[k] = el.value; rerender(); return; }
+  if (el.matches("[data-tg]")) { C.tg = el.value; rerender(); return; } if (el.matches("[data-tk]")) { C.tk = el.value; rerender(); return; }
+  if (el.matches("[data-menurole]")) { C.live.menuRole = el.value; liveApply("menu"); return; }
+  const p = el.dataset?.spick; if (p != null) { C.pick = C.pick || {}; const id = C.sel, cur = C.pick[id] || [];
+    C.pick[id] = el.checked ? (cur.includes(p) ? cur : [...cur, p].slice(0, 5)) : cur.filter(x => x !== p); rerender(); }
+});
+// 中文輸入法：組字中（isComposing）不處理，組字結束才篩選；只更新表格，不重畫輸入框
+let lt; const onLive = el => { C.live[el.dataset.live] = el.value; clearTimeout(lt); lt = setTimeout(() => liveApply(el.dataset.live), 120); };
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset?.live != null) { if (!e.isComposing) onLive(el); return; }
+  const f = el.closest("#cf"); if (f && el.name) C.draft[el.name] = el.value;
+  const a = el.dataset?.assume; if (a != null) { C.assume = C.assume || {}; const v = parseFloat(el.value), st = C.sum[C.sel]?.features?.scale?.[a]?.stores, out = document.querySelector(`[data-assume-out="${CSS.escape(a)}"]`);
     C.assume[a] = v > 0 ? v : null; if (out) out.textContent = v > 0 && st ? `年營業額約 ${num(v * st * 12 / 1e4, 2)} 億元（門市 ${st} 家）` : "輸入後自動試算"; } });
-document.addEventListener("change", e => { const p = e.target.dataset?.spick; if (p == null) return; C.pick = C.pick || {}; const id = C.sel, cur = C.pick[id] || [];
-  C.pick[id] = e.target.checked ? (cur.includes(p) ? cur : [...cur, p].slice(0, 5)) : cur.filter(x => x !== p); render(); });
+document.addEventListener("compositionend", e => { if (e.target.dataset?.live != null) onLive(e.target); });
 document.addEventListener("submit", async e => {
   if (e.target.id === "cf") {
     e.preventDefault(); const body = { action: "create", ...C.draft };
     if (body.mode === "scan") { body.brand = ""; body.competitors = ""; body.official_url = ""; body.sites = ""; body.aliases = ""; }
-    C.busy = true; C.msg = ""; render();
+    C.busy = true; C.msg = ""; rerender();
     try { await caseCall(body); C.msg = C.draft.mode === "scan" ? "✓ 已送出「" + (C.draft.category || "") + "」品類掃描，約 1–3 分鐘完成，這頁會自動更新進度。" : "✓ 已送出「" + (C.draft.brand || "") + "」，約 20–45 分鐘完成，這頁會自動更新進度。"; C.draft = { mode: C.draft.mode }; }
     catch (err) { C.msg = /金鑰/.test(err.message) ? "系統還沒接上 GitHub 金鑰，暫時無法開跑。" : "送出失敗：" + err.message; }
     C.busy = false; await loadCases(false); return;
   }
   if (e.target.id !== "lf") return; e.preventDefault();
   const email = e.target.em.value.trim(), password = e.target.pw.value;
-  S.email = email;
-  S.busy = true; S.err = ""; render();
+  S.email = email; S.busy = true; S.err = ""; render();
   const { error } = await sb.auth.signInWithPassword({ email, password });
   S.busy = false;
   if (error) { S.err = /Invalid login/i.test(error.message) ? "電子郵件或密碼不正確，請再試一次。" : "登入失敗：" + error.message; render(); }
 });
 
-try { S.page = localStorage.getItem("mi_page") || "home"; } catch (_) {}
+{ const tb = recall("mi_tab"); if (tb && SECS.some(x => x.k === tb)) C.tab = tb; }
 sb.auth.onAuthStateChange((ev, session) => {
   const u = session?.user || null, changed = (u?.id || null) !== (S.user?.id || null);
   S.user = u;
-  if (!u) { S.data = null; render(); return; }
-  if (changed || !S.data) load().then(() => { if (S.page === "cases") loadCases(); });
+  if (!u) { C.list = null; C.sel = null; C.sum = {}; render(); return; }
+  if (changed) { render(); loadCases(); }
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
