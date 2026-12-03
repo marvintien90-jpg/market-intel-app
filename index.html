@@ -55,6 +55,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{position:sticky;top:0;background:var(--card);color:var(--sub);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.core td.lab{min-width:200px;max-width:340px;white-space:normal}table.core .read{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+table.core tr.grp td{background:var(--bg);padding:7px 10px;font-size:13px}table.core td.best{background:var(--okbg)}
+.gone{margin:6px 2px 0;font-size:12.5px}
+table.core td.lab,table.core th:first-child{position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--line)}table.core tr.grp td{position:static}
+@media (max-width:820px){table.core td.lab{min-width:150px;max-width:170px}}
 tr:last-child td{border-bottom:0}
 #map{height:380px;border-radius:12px;border:1px solid var(--line);margin-bottom:12px;z-index:0}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -322,10 +327,33 @@ function render() {
   root.innerHTML = `<div class="app"><aside id="side" class="${S.drawer ? "open" : ""}">${navHtml(s)}</aside>${S.drawer ? '<div class="scrim" data-scrim></div>' : ""}
     <main id="main" class="fade">${main}</main><nav id="tabbar">${tb}</nav></div>`;
   if ($("#side")) $("#side").scrollTop = sideTop;
+  pruneRows($("#main"));
   if (render.keep) window.scrollTo(0, y); render.keep = false;
   if (S.page === "case" && s && !s.error && (C.tab === "store" || C.printing)) setTimeout(drawCaseMap, 0);
 }
 const rerender = () => { render.keep = true; render(); };
+// 直列式的對照表（第一欄是項目名稱）：整列每個品牌都沒有資料的項目不畫，收成表格下方一行「本次未取得」
+function pruneRows(root) {
+  if (!root) return;
+  for (const t of root.querySelectorAll(".tw > table:not(.core)")) {
+    const gone = [];
+    for (const tr of [...t.rows]) {
+      const tds = [...tr.cells]; if (tds.length < 2 || tds.some(c => c.tagName === "TH")) continue;
+      if (tds.slice(1).every(c => blank(c.innerHTML))) { gone.push(tds[0].textContent.trim()); tr.remove(); }
+    }
+    // 整欄空白（第一欄除外）
+    const head = t.rows[0], body = [...t.rows].slice(head && [...head.cells].some(c => c.tagName === "TH") ? 1 : 0);
+    if (head && body.length) for (let j = head.cells.length - 1; j >= 1; j--) {
+      if (body.every(tr => !tr.cells[j] || blank(tr.cells[j].innerHTML))) { gone.push(head.cells[j].textContent.replace(/[▲▼]/g, "").trim()); for (const tr of t.rows) tr.cells[j]?.remove(); }
+    }
+    if (gone.length) t.parentElement.insertAdjacentHTML("afterend", goneNote([...new Set(gone.filter(Boolean))]));
+  }
+  // 「項目／數值」卡片：數值空白的項目不顯示
+  for (const kv of root.querySelectorAll(".kv")) {
+    const ch = [...kv.children];
+    for (let i = 0; i + 1 < ch.length; i += 2) if (ch[i].tagName === "SPAN" && ch[i + 1].tagName === "B" && blank(ch[i + 1].innerHTML)) { ch[i].remove(); ch[i + 1].remove(); }
+  }
+}
 
 async function caseCall(body) {
   const { data, error } = await sb.functions.invoke("mi-case", { body });
@@ -356,8 +384,32 @@ async function selectCase(id, go = true) {
 function enrich(s) {
   if (!s || s.plan === "scan") return s;
   try { s._sku = skuAnalyze(s); } catch (e) { s._sku = { brands: {}, biz: BIZ.at(-1) }; console.warn(e); }
-  for (const r of s.compare || []) { const m = s._sku.brands[r.brand]?.main; r.main_entry = m?.min ?? null; r.main_median = m?.median ?? null; r.main_n = m?.n ?? null; }
+  const F = s.features || {};
+  for (const r of s.compare || []) {
+    const m = s._sku.brands[r.brand]?.main; r.main_entry = m?.min ?? null; r.main_median = m?.median ?? null; r.main_n = m?.n ?? null;
+    // 同一件事只認一個出處：門市數以規模模組整合後的數字為準（官網優先，其次媒體說法）
+    if (r.stores_source === undefined) { const g = F.scale?.[r.brand] || {}, site = r.stores || null, n = g.stores || site || null;
+      r.stores_site = site; r.stores = n; r.stores_source = n ? (site && n === site ? "官網" : g.stores_news?.src || "媒體說法") : null; }
+    if (!r.risk_events && s.background?.[r.brand]?.risk_news) r.risk_events = riskEvents(s.background[r.brand].risk_news);
+    const ov = F.network?.[r.brand]?.overlap_share; r._overlap = ov == null ? null : ov * 100;
+    const fee = F.franchise?.[r.brand]?.fees?.["加盟金"]; r._fr_fee = fee?.min != null ? (fee.min + (fee.max ?? fee.min)) / 2 : null;
+  }
   return s;
+}
+
+// 風險新聞 → 風險事件：同一類 30 天內的報導併成一件，只算近 24 個月，排除明顯正面的標題（舊案件也在這裡重算）
+const RISK_KINDS = ["食安衛生", "勞動", "裁罰", "訴訟", "加盟糾紛"], RISK_POS = /感人|譜寫|暖心|獲獎|得獎|榮獲|推薦|成功|突破|創新高|熱銷|開幕|慶/;
+function riskEvents(rn) {
+  if (!rn) return null;
+  const since = Date.now() - 730 * 864e5, out = []; let older = 0;
+  for (const k of RISK_KINDS) {
+    const xs = ((rn[k] || {}).items || []).map(x => ({ d: Date.parse(x.date), t: String(x.title || "").replace(/\s+-\s+[^-]+$/, "").trim(), u: x.url }))
+      .filter(x => x.t && !isNaN(x.d) && !RISK_POS.test(x.t)).sort((a, b) => a.d - b.d);
+    const g = []; for (const x of xs) { const l = g.at(-1); if (l && x.d - l.last <= 30 * 864e5) { l.last = x.d; l.reports++; } else g.push({ first: x.d, last: x.d, title: x.t, url: x.u, reports: 1 }); }
+    for (const e of g) { if (e.last < since) { older++; continue; } out.push({ kind: k, date: new Date(e.first).toISOString().slice(0, 10), title: e.title.slice(0, 80), url: e.url, reports: e.reports }); }
+  }
+  out.sort((a, b) => b.date.localeCompare(a.date));
+  return { n: out.length, older, items: out.slice(0, 12), window: "近 24 個月" };
 }
 
 const VIEWS = {
@@ -393,7 +445,8 @@ function caseView(s) {
   if (s.error) return head("讀取失敗") + `<div class="err">${esc(s.error)}</div>`;
   if (s.plan === "scan") return scanView(s, C.sel);
   const b = s.budget || {}, link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t || "");
-  const tbl = (cols, rows) => rows.length ? `<div class="tw"><table><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>` : '<div class="muted">這次沒有抓到資料</div>';
+  const tbl = (cols0, rows) => { if (!rows.length) return '<div class="muted">這次沒有抓到資料</div>'; const [cols, gone] = pruneCols(cols0, rows, (c, r) => c[3] ? c[3](r) : esc(r[c[0]] ?? ""));
+    return `<div class="tw"><table><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>${goneNote(gone)}`; };
   const tab = C.tab || "ov", sec = SECS.find(x => x.k === tab) || SECS[0], i = SECS.indexOf(sec);
   const [lv, reason] = secInfo(s, tab);
   const banner = lv !== "ok" && reason ? `<div class="${lv === "none" ? "err" : "warn"} no-print"><b>${lv === "none" ? "這一頁沒有資料" : "這一頁只有部分資料"}：</b>${esc(reason)}</div>` : "";
@@ -414,8 +467,7 @@ function caseAlerts(s) {
     if (r.neg_share != null && r.mentions >= 10 && r.neg_share >= 0.15) add(r.neg_share >= 0.3 ? "r" : "y", r.brand, "聲量", `${r.brand}：負面聲量 ${Math.round(r.neg_share * 100)}%`, `新聞＋PTT ${num(r.mentions)} 則中的負面標題比例`);
     if (r.trend_change != null && r.trend_change <= -0.25) add("y", r.brand, "聲量", `${r.brand}：搜尋熱度季減 ${Math.round(-r.trend_change * 100)}%`, "近一季 vs 前一季 Google 搜尋趨勢");
     if (r.listed?.yoy_pct != null && r.listed.yoy_pct < -5) add(r.listed.yoy_pct < -15 ? "r" : "y", r.brand, "財務", `${r.brand}：月營收年減 ${num(-r.listed.yoy_pct, 1)}%`, `公開資訊觀測站 ${r.listed.month || ""}`);
-    const risk = Object.entries(r.risk || {}).filter(([k, v]) => v > 0 && /食安|勞動|裁罰|訴訟|加盟/.test(k));
-    if (risk.length) add("y", r.brand, "風險", `${r.brand}：風險新聞 ${risk.map(([k, v]) => k + " " + v).join("、")}`, "Google 新聞關鍵字，需點背景調查確認是否同一家");
+    const ev = r.risk_events; if (ev?.n) add(ev.items.some(x => x.kind === "食安衛生" && x.date >= new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10)) ? "r" : "y", r.brand, "風險", `${r.brand}：近 24 個月 ${ev.n} 件風險事件`, ev.items.slice(0, 2).map(x => `${x.date.slice(0, 7)} ${x.kind}：${x.title}`).join("；"));
   }
   for (const [b, m] of Object.entries(s.maps || {})) for (const x of m?.rows || []) if (x.rating && (x.reviews || 0) >= 20 && x.rating < 3.8) add(x.rating < 3.5 ? "r" : "y", b, "門市", `${x.name}：地圖 ${num(x.rating, 1)} 星`, `${num(x.reviews)} 則評論・${x.address || ""}`);
   for (const [b, r] of Object.entries(F.reviews || {})) for (const x of [r.top_store, r.low_store]) { const a = x?.analysis; if (a?.low_share >= 0.15) add(a.low_share >= 0.25 ? "r" : "y", b, "口碑", `${x.store}：近期 1–2 星占 ${Math.round(a.low_share * 100)}%`, `抽樣 ${a.n} 則；負評主題：${(a.neg_themes || []).map(t => t.facet).join("、") || "—"}`); }
@@ -431,7 +483,7 @@ function decisionQs(s) {
   const miss = t => ({ miss: true, t });
   const q = [];
   { const g = F.scale?.[me.brand] || {}, parts = [];
-    if (me.stores) parts.push(`官網門市 ${num(me.stores)} 家`);
+    if (me.stores) parts.push(`門市 ${num(me.stores)} 家（${me.stores_source || "官網"}）`);
     if (g.listed) parts.push(`近 12 個月營收 ${num(g.listed.last12_twd / 1e8, 2)} 億（年增 ${num(g.listed.yoy * 100, 1)}%）`);
     else if (g.estimate) parts.push(`推估年營業額 ${num(g.estimate.annual[0] / 1e8, 1)}–${num(g.estimate.annual[1] / 1e8, 1)} 億（C）`);
     else if ((g.reported_revenue || [])[0]) parts.push(`媒體報導營收 ${num(g.reported_revenue[0].value / 1e8, 1)} 億`);
@@ -454,18 +506,18 @@ function decisionQs(s) {
   { const bg = s.background?.[me.brand]?.company, fr = F.franchise?.[me.brand], parts = [];
     if (bg?.name) parts.push(`經營公司 ${bg.name}，資本額 ${num((bg.capital || 0) / 1e4)} 萬${bg.setup ? "，" + bg.setup.slice(0, 4) + " 年設立" : ""}`);
     if (fr?.offers_franchise) { const t = fr.fees?.["總投資"] || fr.fees?.["加盟金"]; parts.push(`開放加盟${t ? `，${fr.fees["總投資"] ? "總投資" : "加盟金"} ${num(t.min, 1)}${t.max !== t.min ? "–" + num(t.max, 1) : ""} 萬` : ""}`); }
-    const risk = Object.entries(me.risk || {}).filter(([, v]) => v > 0); parts.push(risk.length ? `風險新聞 ${risk.map(([k, v]) => k + " " + v).join("、")}（需確認是否同一家）` : "食安、勞動、裁罰、訴訟、加盟糾紛新聞都沒查到");
+    const ev = me.risk_events; if (ev) parts.push(ev.n ? `近 24 個月有 ${ev.n} 件風險事件，最近一件是 ${ev.items[0].date.slice(0, 7)} ${ev.items[0].kind}「${ev.items[0].title}」` : "近 24 個月沒有查到食安、勞動、裁罰、訴訟或加盟糾紛事件");
     q.push(["能不能合作、有沒有地雷？", "bg", { t: parts.join("；") + "。" }]); }
   return q;
 }
 
 function overview(s, tbl) {
   const me = (s.compare || [])[0] || {}, al = caseAlerts(s), K = s._sku?.brands?.[me.brand]?.main;
-  const tiles = [["官網門市", num(me.stores), "家", "store"], ["主產品進場價", num(K?.min), "元", "price"], ["主產品中位數", num(K?.median), "元", "price"], ["地圖評分", num(me.map_rating, 2), "星", "rev"],
+  const tiles = [["門市數", num(me.stores), me.stores_source ? "家・" + me.stores_source : "家", "store"], ["主產品進場價", num(K?.min), "元", "price"], ["主產品中位數", num(K?.median), "元", "price"], ["地圖評分", num(me.map_rating, 2), "星", "rev"],
     ["聲量", num(me.mentions), "則", "voice"], ["負面比例", me.neg_share == null ? "—" : num(me.neg_share * 100), "%", "voice"], ["搜尋熱度", num(me.trend_avg), me.trend_change == null ? "" : `季 ${me.trend_change > 0 ? "+" : ""}${num(me.trend_change * 100)}%`, "cmp"], ["近 8 季新聞", num(me.news_8q), "則", "tl"]];
   const qs = decisionQs(s), ins = insights(s), sc = scorecard(s);
   const done = SECS.filter(x => !["ov", "alert", "health", "exp", "src"].includes(x.k)).map(x => secInfo(s, x.k)[0]), okN = done.filter(x => x === "ok").length;
-  return `<div class="grid tiles">${tiles.map(t => `<button class="card tile" data-sec="${t[3]}"><div class="muted">${t[0]}</div><div class="tv">${t[1]}<span class="muted"> ${t[2]}</span></div></button>`).join("")}</div>
+  return `<div class="grid tiles">${tiles.filter(t => !blank(t[1])).map(t => `<button class="card tile" data-sec="${t[3]}"><div class="muted">${t[0]}</div><div class="tv">${t[1]}<span class="muted"> ${t[2]}</span></div></button>`).join("")}</div>
     <div class="card sec"><h3>六個決策問題</h3><div class="list">${qs.map(([qq, k, a], i) => `<div class="it qa"><div class="qn">${i + 1}</div><div><b>${qq}</b><div class="${a.miss ? "muted" : ""}" style="margin-top:2px">${a.miss ? "⚠ 缺資料：" : ""}${esc(a.t)}</div><a href="#" data-sec="${k}" class="more">看細節 →</a></div></div>`).join("")}</div></div>
     <div class="grid g2 sec"><div class="card"><h3>紅黃燈（${al.filter(a => a.lv !== "n").length}）</h3>${al.slice(0, 4).map(alertHtml).join("") || '<div class="muted">目前沒有警示</div>'}${al.length > 4 ? `<p style="margin:8px 0 0"><a href="#" data-sec="alert">看全部 ${al.length} 則 →</a></p>` : ""}</div>
       <div class="card"><h3>資料完整度</h3><div class="meter"><div style="width:${Math.round(okN / done.length * 100)}%"></div></div><p class="muted">${done.length} 個分析頁中 ${okN} 個有完整資料、${done.filter(x => x === "part").length} 個部分、${done.filter(x => x === "none").length} 個沒有。</p>${s.budget?.firecrawl_out ? `<div class="warn" style="margin:6px 0">${esc(s.budget.firecrawl_out)}</div>` : ""}<a href="#" data-sec="health">看缺什麼、怎麼補 →</a></div></div>
@@ -595,7 +647,8 @@ function backgroundBlock(s, tbl, link) {
 }
 function historyBlock(s, tbl) {
   const sn = s.snapshots; if (!sn || sn.error) return "";
-  const rows = Object.entries(sn).flatMap(([b, xs]) => (xs || []).map(x => ({ b, ...x })));
+  // 只列有實質數字的快照（付費資料沒跑成的那次只剩聲量，不列），同一天同品牌只留最後一次
+  const rows = Object.entries(sn).flatMap(([b, xs]) => { const seen = new Set(); return (xs || []).slice().reverse().filter(x => (x.stores || x.price_median || x.map_rating) && !seen.has(x.date) && seen.add(x.date)).map(x => ({ b, ...x })); });
   const multi = Object.values(sn).some(xs => (xs || []).length > 1);
   return `<div class="card sec"><h3>歷次調查快照</h3>${multi ? "" : '<p class="muted">目前每個品牌只有這一次的快照；之後每查一次就多一列，可以看門市數、評分、價格、聲量怎麼變。</p>'}${tbl([["b", "品牌"], ["date", "日期"], ["stores", "門市", "num", r => num(r.stores)], ["price_median", "價格中位數", "num", r => num(r.price_median)], ["map_rating", "地圖評分", "num", r => num(r.map_rating, 2)], ["mentions", "聲量", "num", r => num(r.mentions)], ["neg_share", "負面", "num", r => r.neg_share == null ? "—" : Math.round(r.neg_share * 100) + "%"], ["ig_followers", "IG 粉絲", "num", r => num(r.ig_followers)], ["revenue_k", "月營收（千元）", "num", r => num(r.revenue_k)]], rows.sort((a, b) => a.b.localeCompare(b.b) || b.date.localeCompare(a.date)))}</div>`;
 }
@@ -607,19 +660,101 @@ function listedBlock(s, tbl) {
 }
 // ===== 調查結果：分頁閱讀、圖表、篩選、匯出 =====
 const FTABS = ["pos", "rev", "rhy", "net", "mkt", "scale", "fr", "mk"];
+// 比較表只放「能回答決策問題」的核心指標：[名稱, 取值, 單位, 方向（1 越高越好、-1 越低越好、0 看定位）, 決策問題]
+// 至少 2 個品牌有值才會出現；IG／FB、營業時間、評論面向這類通常只有主品牌有的，放在「主品牌體檢」。
 const QM = {
-  stores: ["官網門市", r => r.stores, "家"], main_entry: ["主產品進場價", r => r.main_entry, "元"], main_median: ["主產品中位數", r => r.main_median, "元"], price: ["官網全品項中位數", r => r.price?.median, "元"], mentions: ["新聞＋PTT 聲量", r => r.mentions, "則"],
-  neg_share: ["負面比例", r => r.neg_share == null ? null : r.neg_share * 100, "%"], trend_avg: ["搜尋熱度", r => r.trend_avg, ""],
-  trend_change: ["搜尋熱度季變化", r => r.trend_change == null ? null : r.trend_change * 100, "%"], map_rating: ["地圖評分", r => r.map_rating, "星"],
-  map_reviews: ["地圖評論數", r => r.map_reviews, "則"], ig_avg_likes: ["IG 平均讚", r => r.ig_avg_likes, ""], ig_followers: ["IG 粉絲", r => r.ig_followers, ""],
-  fb_avg_reactions: ["FB 平均互動", r => r.fb_avg_reactions, ""], news_8q: ["近 8 季新聞量", r => r.news_8q, "則"],
-  capital: ["資本額（萬）", r => r.company?.capital ? r.company.capital / 10000 : null, "萬"],
-  risk: ["風險新聞合計", r => r.risk && Object.keys(r.risk).length ? Object.values(r.risk).reduce((a, b) => a + b, 0) : null, "則"],
-  revenue: ["月營收（百萬）", r => r.listed?.revenue_k ? r.listed.revenue_k / 1000 : null, "百萬"]};
-const SCORE_DIMS = [["規模", "stores", 1], ["聲量", "mentions", 1], ["口碑", "neg_share", -1], ["搜尋", "trend_avg", 1], ["評分", "map_rating", 1], ["社群", "ig_avg_likes", 1]];
+  stores: ["門市數", r => r.stores || null, "家", 1, "規模"], trend_avg: ["搜尋熱度（5 年平均）", r => r.trend_avg || null, "", 1, "規模"],
+  trend_change: ["搜尋熱度季變化", r => r.trend_change == null ? null : r.trend_change * 100, "%", 1, "規模"], mentions: ["新聞＋PTT 聲量", r => r.mentions ?? null, "則", 1, "規模"],
+  main_median: ["主產品中位數", r => r.main_median, "元", 0, "價格"], main_entry: ["主產品進場價", r => r.main_entry, "元", 0, "價格"],
+  map_rating: ["地圖評分", r => r.map_rating, "星", 1, "口碑"], map_reviews: ["地圖評論數", r => r.map_reviews || null, "則", 1, "口碑"],
+  neg_share: ["負面報導比例", r => r.neg_share == null || (r.mentions || 0) < 5 ? null : r.neg_share * 100, "%", -1, "口碑"],
+  stores_home: ["主場門市", r => r.stores_home || null, "家", 1, "地點"], overlap: ["和競品同區的門市", r => r._overlap, "%", 0, "地點"],
+  capital: ["資本額", r => r.company?.capital ? r.company.capital / 10000 : null, "萬", 1, "合作"], fr_fee: ["加盟金（公開說法）", r => r._fr_fee, "萬", 0, "合作"],
+  risk_n: ["風險事件（近 24 個月）", r => r.risk_events ? r.risk_events.n : null, "件", -1, "合作"]};
+const QGROUPS = [["規模", "多大、在成長嗎"], ["價格", "賣多少錢"], ["口碑", "顧客滿不滿意"], ["地點", "開在哪、跟誰打"], ["合作", "能不能合作、有沒有地雷"]];
+const SCORE_DIMS = [["規模", "stores", 1], ["聲量", "mentions", 1], ["口碑", "neg_share", -1], ["搜尋", "trend_avg", 1], ["評分", "map_rating", 1], ["評論數", "map_reviews", 1]];
 const bcolOf = (s, n) => BC[[s.brand, ...(s.competitors || [])].indexOf(n)] || "var(--sub)";
 const shown = s => (s.compare || []).filter(r => !(C.hide || []).includes(r.brand));
 const qv = (k, r) => { const v = QM[k][1](r); return v == null || isNaN(v) ? null : Number(v); };
+
+// ---- 核心比較表：每個數字都和競品比，附一句判讀 ----
+const qfmt = (k, v) => v == null ? "" : QM[k][2] === "%" ? (k === "trend_change" && v > 0 ? "+" : "") + num(v) + "%" : QM[k][2] === "星" ? num(v, 2) : num(v, QM[k][2] === "萬" && v < 100 ? 1 : 0);
+const median = xs => { const a = xs.slice().sort((p, q) => p - q), n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; };
+const SOWHAT = {
+  stores: (v, m, i) => i === 1 ? "規模領先" : v < m * 0.5 ? "規模明顯較小，知名度與採購議價吃虧" : "",
+  trend_avg: (v, m) => v > m * 1.3 ? "知名度高於對手" : v < m * 0.7 ? "知名度低於對手，行銷要先拉曝光" : "",
+  trend_change: (v, m) => v >= 10 && v > m ? "關注度正在上升" : v <= -10 ? "關注度下滑，留意是否有負面事件或對手搶聲量" : "",
+  mentions: (v, m) => v > m * 1.5 ? "話題度高" : v < m * 0.5 ? "媒體與網友討論少" : "",
+  main_median: (v, m) => v > m * 1.08 ? "定價偏高，要靠口碑、份量或體驗撐住" : v < m * 0.92 ? "走平價路線，留意毛利" : "和對手同價位，要靠差異化勝出",
+  main_entry: (v, m) => v < m * 0.92 ? "入門門檻較低，容易吸引第一次來的客人" : v > m * 1.08 ? "入門門檻較高" : "",
+  map_rating: (v, m) => v >= m + 0.1 ? "口碑是優勢" : v <= m - 0.1 ? "口碑落後，先看口碑細分的負評主題" : "",
+  map_reviews: (v, m) => v < m * 0.5 ? "評論數少，評分代表性較弱" : "",
+  neg_share: (v, m) => v >= m + 3 ? "負面報導偏多，到聲量輿情看標題" : "",
+  stores_home: (v, m, i) => i === 1 ? "主場密度最高" : "",
+  overlap: v => v >= 60 ? "多數門市和對手在同一區，正面對打" : v <= 30 ? "多數門市避開對手" : "",
+  risk_n: v => v > 0 ? "到背景調查看事件內容與是否結案" : "近兩年沒有查到事件"};
+function readOf(s, k) {
+  const rows = shown(s), me = rows[0]; if (!me) return "";
+  const v = qv(k, me); if (v == null) return `${me.brand} 這次沒有數字`;
+  const comp = rows.slice(1).map(r => qv(k, r)).filter(x => x != null); if (!comp.length) return "";
+  const [, , u, dir] = QM[k], m = median(comp), xs = rows.filter(r => qv(k, r) != null);
+  const ord = xs.slice().sort((a, b) => dir < 0 ? qv(k, a) - qv(k, b) : qv(k, b) - qv(k, a)), i = ord.indexOf(me) + 1;
+  const base = comp.length > 1 ? "競品中位數" : rows.slice(1).find(r => qv(k, r) != null).brand;
+  let diff;
+  if (u === "%" || u === "星" || u === "件") {
+    const d = v - m, tol = u === "星" ? 0.05 : u === "件" ? 0.5 : 1;
+    diff = Math.abs(d) < tol ? `和${base}差不多` : `比${base}${d > 0 ? "多" : "少"} ${u === "星" ? num(Math.abs(d), 2) + " 星" : u === "件" ? num(Math.abs(d)) + " 件" : num(Math.abs(d)) + " 個百分點"}`;
+  } else { const r = m ? v / m - 1 : null; diff = r == null ? "" : Math.abs(r) < 0.08 ? `和${base}差不多` : r >= 1 ? `是${base}的 ${num(v / m, 1)} 倍` : `比${base}${r > 0 ? "高" : "低"} ${Math.round(Math.abs(r) * 100)}%`; }
+  if (comp.every(x => x === v)) return `和${comp.length > 1 ? "競品" : base}一樣${(SOWHAT[k] || (() => ""))(v, m, 1, xs.length) ? "。" + SOWHAT[k](v, m, 1, xs.length) : ""}`;
+  const rank = dir === 0 ? `${xs.length} 家中第 ${i} 高` : `${xs.length} 家中排第 ${i}`, so = (SOWHAT[k] || (() => ""))(v, m, i, xs.length);
+  return `${rank}，${diff}${so ? "。" + so : ""}`;
+}
+function coreTable(s) {
+  const rows = shown(s), W = why(s); if (!rows.length) return '<div class="muted">沒有品牌資料</div>';
+  const keys = Object.keys(QM), has = k => rows.filter(r => qv(k, r) != null);
+  const ok = keys.filter(k => has(k).length >= 2), part = keys.filter(k => has(k).length === 1), none = keys.filter(k => !has(k).length);
+  const sub = (k, r) => k === "stores" && r.stores_source ? r.stores_source : k === "map_rating" && r.map_reviews ? num(r.map_reviews) + " 則" : k === "main_median" && r.main_n ? num(r.main_n) + " 項主產品" + (r.main_n < 3 ? "（樣本少）" : "") :
+    k === "risk_n" && r.risk_events?.items?.[0] ? r.risk_events.items[0].kind + " " + r.risk_events.items[0].date.slice(0, 7) : "";
+  const best = k => { const d = QM[k][3]; if (!d) return null; const vs = has(k).map(r => qv(k, r)); return d > 0 ? Math.max(...vs) : Math.min(...vs); };
+  const body = QGROUPS.map(([g, q]) => {
+    const ks = ok.filter(k => QM[k][4] === g); if (!ks.length) return "";
+    return `<tr class="grp"><td colspan="${rows.length + 1}"><b>${g}</b><span class="muted">・${q}</span></td></tr>` + ks.map(k => {
+      const bv = best(k);
+      return `<tr><td class="lab"><b>${esc(QM[k][0])}</b>${QM[k][2] && QM[k][2] !== "%" ? `<span class="muted">（${QM[k][2]}）</span>` : ""}<div class="read">${esc(readOf(s, k))}</div></td>${rows.map(r => {
+        const v = qv(k, r), sb = v == null ? "" : sub(k, r);
+        return `<td class="num${v != null && v === bv ? " best" : ""}">${v == null ? '<span class="muted">未取得</span>' : qfmt(k, v)}${sb ? `<div class="muted">${esc(sb)}</div>` : ""}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+  }).join("");
+  const miss = [...part.map(k => `${QM[k][0]}（只有 ${has(k)[0].brand} 有）`), ...none.map(k => QM[k][0])];
+  return `${body ? `<div class="tw"><table class="core"><tr><th>指標・判讀（以 ${esc(rows[0].brand)} 為主）</th>${rows.map(r => `<th><b style="color:${bcolOf(s, r.brand)}">●</b> ${esc(r.brand)}</th>`).join("")}</tr>${body}</table></div>
+    <p class="muted" style="margin:8px 0 0">綠底是該項表現最好的品牌；價格、同區比例、加盟金沒有好壞之分，不標。</p>` : `<div class="muted">這次沒有任何指標同時有 2 個品牌的數字。</div>`}
+    ${miss.length ? `<p class="muted" style="margin:6px 0 0">沒放進比較的指標：${esc(miss.join("、"))}。${esc(W.fc ? W.paid : W.site || "")}</p>` : ""}`;
+}
+// 主品牌體檢：通常只有主品牌拿得到的細項，有資料才列出，每項一句判讀
+function brandCard(s) {
+  const me = (s.compare || [])[0], F = s.features || {}; if (!me) return "";
+  const b = me.brand, out = [], add = (lab, val, so) => out.push(`<div class="it"><b>${esc(lab)}</b>：${esc(val)}${so ? `<div class="muted">${esc(so)}</div>` : ""}</div>`);
+  const a = F.reviews?.[b]?.top_store?.analysis;
+  if (a) {
+    const fac = Object.entries(a.facets || {}).filter(([, v]) => v.score != null && v.n >= 3).sort((p, q) => p[1].score - q[1].score);
+    add("評論抽樣", `${F.reviews[b].top_store.store} 最新 ${num(a.n)} 則，1–2 星占 ${Math.round((a.low_share || 0) * 100)}%`, fac.length ? `最常被抱怨的是「${fac[0][0]}」（淨分 ${num(fac[0][1].score, 2)}），先從這裡改善` : "");
+  }
+  const g = F.reviews?.[b]?.store_gap;
+  if (g?.stores >= 3) add("門市評分落差", `${num(g.stores)} 家門市 ${num(g.min, 1)}–${num(g.max, 1)} 星，低於 3.5 星 ${num(g.below_35)} 家`, g.max - g.min >= 0.8 ? "門市品質不一致，值得做門市稽核" : "各店品質相對一致");
+  const h = F.rhythm?.[b]?.hours;
+  if (h?.open_median) add("營業時間", `多數門市 ${h.open_median}–${h.close_median}，每週約 ${num(h.weekly_hours_median)} 小時`, h.late_share >= 0.3 ? "有一定比例做宵夜" : "");
+  const sh = F.rhythm?.[b]?.search_hourly?.hour;
+  if (sh?.some(x => x != null)) { const mx = Math.max(...sh.filter(x => x != null)), hr = sh.indexOf(mx); add("搜尋高峰時段", `${hr}–${hr + 1} 點`, "大家在這個時段查這個品牌，適合安排廣告或推播"); }
+  const pm = F.rhythm?.[b]?.peak_months;
+  if (pm?.length) add("旺季月份", pm.slice(0, 3).map(x => x + " 月").join("、"), F.rhythm[b].low_months?.length ? `淡季 ${F.rhythm[b].low_months.map(x => x + " 月").join("、")}，可提前規劃促銷` : "");
+  if (me.ig_followers || me.ig_avg_likes) add("Instagram", `${me.ig_followers ? "粉絲 " + num(me.ig_followers) + "，" : ""}每月約 ${num(me.ig_per_30d, 1)} 篇，平均 ${num(me.ig_avg_likes)} 讚`, me.ig_per_30d != null && me.ig_per_30d < 4 ? "發文頻率偏低" : "");
+  if (me.fb_avg_reactions != null) add("Facebook", `每月約 ${num(me.fb_per_30d, 1)} 篇，平均 ${num(me.fb_avg_reactions)} 個互動`, "");
+  if (me.listed) add("上市櫃月營收", `${num((me.listed.revenue_k || 0) / 1000, 1)} 百萬（年增 ${num(me.listed.yoy_pct, 1)}%）`, me.listed.yoy_pct < 0 ? "營收在衰退" : "");
+  const ev = me.risk_events;
+  if (ev?.items?.length) add("風險事件", ev.items.slice(0, 2).map(x => `${x.date.slice(0, 7)} ${x.kind}：${x.title}`).join("；"), ev.older ? `更早還有 ${ev.older} 件（不計入）` : "");
+  return out.length ? `<div class="card sec list"><h3>${esc(b)} 體檢（只有主品牌拿得到的細項）</h3>${out.join("")}</div>` : "";
+}
 
 function scorecard(s) {
   const rows = s.compare || [];
@@ -639,8 +774,8 @@ function insights(s) {
   const out = [], rows = s.compare || [], me = rows[0]; if (!me) return out;
   const add = (lv, t, src) => out.push({ lv, t, src });
   const rank = (k, desc = true) => { const xs = rows.filter(r => qv(k, r) != null).sort((a, b) => desc ? qv(k, b) - qv(k, a) : qv(k, a) - qv(k, b)); return [xs.findIndex(r => r.brand === me.brand) + 1, xs.length, xs[0]]; };
-  if (me.stores != null) { const [i, n, top] = rank("stores"); const partial = !(s.official?.learned || []).length && me.stores < 100;
-    add(partial ? "C" : "A", `官網門市 ${num(me.stores)} 家，在 ${n} 個有資料的品牌中排第 ${i}${top && top.brand !== me.brand ? `（最多是 ${top.brand} ${num(top.stores)} 家）` : ""}。${partial ? "這次爬蟲沒有學到翻頁方式，門市數可能沒抓全，請對照背景調查裡的官方規模數字。" : ""}`, "官網門市頁（爬蟲自動翻頁）"); }
+  if (me.stores != null) { const [i, n, top] = rank("stores"); const partial = me.stores_source === "官網" && !(s.official?.learned || []).length && me.stores < 100;
+    add(partial ? "C" : "A", `門市 ${num(me.stores)} 家（${esc(me.stores_source || "官網")}），在 ${n} 個有資料的品牌中排第 ${i}${top && top.brand !== me.brand ? `（最多是 ${top.brand} ${num(top.stores)} 家）` : ""}。${partial ? "這次爬蟲沒有學到翻頁方式，門市數可能沒抓全，請對照背景調查裡的官方規模數字。" : ""}`, "官網門市頁（爬蟲自動翻頁）"); }
   if (me.county_top?.length && me.stores) { const [c, v] = me.county_top[0]; add("A", `門市最集中在${c}（${num(v)} 家，占 ${num(v / me.stores * 100)}%）。`, "官網門市地址"); }
   if (me.price?.median) { const comp = rows.slice(1).map(r => r.price?.median).filter(Boolean).sort((a, b) => a - b); const mid = comp.length ? comp[Math.floor(comp.length / 2)] : null;
     add(me.price_source === "官網" ? "A" : "C", `價格中位數 ${num(me.price.median)} 元（中間一半 ${num(me.price.p25)}–${num(me.price.p75)} 元）${mid ? `，競品中位數約 ${num(mid)} 元，${me.price.median > mid ? "偏高" : me.price.median < mid ? "偏低" : "相當"}` : ""}。`, me.price_source || "菜單"); }
@@ -651,10 +786,9 @@ function insights(s) {
   if (me.map_rating != null) { const [i, n] = rank("map_rating"); add("A", `主場縣市 Google 地圖平均 ${num(me.map_rating, 2)} 星、${num(me.map_reviews)} 則評論${n > 1 ? `，評分排第 ${i}／${n}` : ""}。`, "Google 地圖"); }
   const lh = (s.listed_history || {})[me.brand]; if (lh?.length >= 13) { const l3 = lh.slice(0, 3).reduce((a, x) => a + x.revenue_k, 0), p3 = lh.slice(12, 15).reduce((a, x) => a + (x.revenue_k || 0), 0);
     add("A", `近 3 個月營收 ${num(l3 / 1000, 1)} 百萬，比去年同期${p3 ? (l3 >= p3 ? "增加 " : "減少 ") + num(Math.abs(l3 / p3 - 1) * 100, 1) + "%" : "（缺資料）"}；最新 ${esc(lh[0].ym)} 年增 ${num(lh[0].yoy_pct, 1)}%。`, "公開資訊觀測站月營收"); }
-  if (me.risk && Object.keys(me.risk).length) { const top = Object.entries(me.risk).sort((a, b) => b[1] - a[1])[0]; const tot = Object.values(me.risk).reduce((a, b) => a + b, 0);
-    add(tot ? "B" : "A", tot ? `風險類新聞 ${num(tot)} 則，最多是「${top[0]}」${num(top[1])} 則（點背景調查看標題，需確認是否同一家）。` : "食安、勞動、裁罰、訴訟、加盟糾紛新聞都沒有查到。", "Google 新聞關鍵字"); }
+  if (me.risk_events) { const ev = me.risk_events; add(ev.n ? "B" : "A", ev.n ? `近 24 個月有 ${num(ev.n)} 件風險事件（同一件事多家報導只算一件），最近一件：${ev.items[0].date.slice(0, 7)} ${ev.items[0].kind}「${ev.items[0].title}」。` : `近 24 個月沒有查到食安、勞動、裁罰、訴訟或加盟糾紛事件${ev.older ? `（更早有 ${ev.older} 件）` : ""}。`, "Google 新聞標題，同類 30 天內合併"); }
   if (me.company) add("A", `經營公司 ${me.company.name}，資本額 ${num((me.company.capital || 0) / 10000)} 萬，${me.company.setup ? me.company.setup.slice(0, 4) + " 年設立" : ""}，負責人 ${me.company.owner || "—"}。`, "經濟部商工登記");
-  if (me.ig_avg_likes != null) { const [i, n] = rank("ig_avg_likes"); add("B", `IG 每則平均 ${num(me.ig_avg_likes)} 讚、每月約 ${num(me.ig_per_30d, 1)} 篇，互動排第 ${i}／${n}。`, "IG 最近 12 則貼文"); }
+  if (me.ig_avg_likes != null) add("B", `IG 每則平均 ${num(me.ig_avg_likes)} 讚、每月約 ${num(me.ig_per_30d, 1)} 篇。`, "IG 最近 12 則貼文");
   const ch = s.changes || {}; if (ch.opened || ch.closed) add("B", `和上次調查比：新出現 ${num((ch.opened || []).length)} 家、消失 ${num((ch.closed || []).length)} 家門市。`, "兩次官網門市比對");
   const sc = scorecard(s).filter(x => x.total != null).sort((a, b) => b.total - a.total); const mi = sc.findIndex(x => x.brand === me.brand);
   if (sc.length > 1 && mi >= 0) add("C", `綜合評分 ${sc[mi].total} 分，在 ${sc.length} 個品牌中排第 ${mi + 1}（同一批品牌內相對比較，不是絕對分數）。`, "系統計算：" + SCORE_DIMS.map(d => d[0]).join("、"));
@@ -682,10 +816,19 @@ function quadrant(s, kx, ky) {
     <p class="muted">虛線是這批品牌的中位數，把畫面切成四個象限；滑鼠移到點上看數值。</p>`;
 }
 
+// 整欄都沒有數字或文字的欄位（每格都是 — 或空白）直接不畫，改在表格下方用一行小字列出
+const blank = h => !String(h ?? "").replace(/<[^>]*>/g, "").replace(/[—–\-\s／/()（）%,，、:：]|未取得|沒有資料/g, "");
+function pruneCols(cols, rows, render) {
+  if (!rows.length) return [cols, []];
+  const keep = cols.filter((c, i) => i === 0 || rows.some(r => !blank(render(c, r))));
+  return [keep, cols.filter(c => !keep.includes(c)).map(c => String(c[1]).replace(/<[^>]*>/g, ""))];
+}
+const goneNote = g => g.length ? `<p class="muted gone">本次未取得：${esc(g.join("、"))}</p>` : "";
 function stbl(id, cols, rows) {
+  const cell0 = (c, r) => c[3] ? c[3](r) : esc(r[c[0]] ?? ""), pr = pruneCols(cols, rows, cell0); cols = pr[0];
   const st = (C.sort || {})[id];
   if (st) { const c = cols.find(c => c[0] === st.k); const g = c?.[4] || (r => r[st.k]); rows = rows.slice().sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * st.d; }); }
-  return rows.length ? `<div class="tw"><table><tr>${cols.map(c => `<th data-cs="${id}|${c[0]}" title="點一下排序">${c[1]}${st?.k === c[0] ? (st.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>` : '<div class="muted">這次沒有抓到資料</div>';
+  return rows.length ? `<div class="tw"><table><tr>${cols.map(c => `<th data-cs="${id}|${c[0]}" title="點一下排序">${c[1]}${st?.k === c[0] ? (st.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ""}">${c[3] ? c[3](r) : esc(r[c[0]] ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>${goneNote(pr[1])}` : '<div class="muted">這次沒有抓到資料</div>';
 }
 
 function heat(s) {
@@ -727,7 +870,7 @@ function caseTab(s, id, tab, tbl, link) {
   if (tab === "price") return priceTab(s, tbl, link);
   if (tab === "__old_ov") {
     const me = (s.compare || [])[0] || {}, sc = scorecard(s);
-    const tiles = [["官網門市", num(me.stores), "家"], ["價格中位數", num(me.price?.median), "元"], ["聲量", num(me.mentions), "則"], ["負面比例", me.neg_share == null ? "—" : num(me.neg_share * 100), "%"],
+    const tiles = [["門市數", num(me.stores), "家"], ["價格中位數", num(me.price?.median), "元"], ["聲量", num(me.mentions), "則"], ["負面比例", me.neg_share == null ? "—" : num(me.neg_share * 100), "%"],
       ["搜尋熱度", num(me.trend_avg), me.trend_change == null ? "" : `季 ${me.trend_change > 0 ? "+" : ""}${num(me.trend_change * 100)}%`], ["地圖評分", num(me.map_rating, 2), "星"],
       ["近 8 季新聞", num(me.news_8q), "則"], ["月營收年增", me.listed ? num(me.listed.yoy_pct, 1) : "—", me.listed ? "%" : "非上市櫃"]];
     const ins = insights(s);
@@ -738,25 +881,14 @@ function caseTab(s, id, tab, tbl, link) {
       ${historyBlock(s, tbl)}`;
   }
   if (tab === "cmp") {
-    const av2 = cmpMetrics(s, 2), av1 = cmpMetrics(s, 1), pref = ["main_median", "stores", "mentions", "map_rating", "trend_avg", "news_8q", "neg_share", "main_entry"].filter(k => av2.includes(k)).concat(av2);
-    const kx = av2.includes(C.qx) ? C.qx : pref[0], ky = av2.includes(C.qy) && C.qy !== kx ? C.qy : pref.find(k => k !== kx), km = av1.includes(C.qm) ? C.qm : (pref[0] || av1[0]);
+    const av2 = cmpMetrics(s, 2), av1 = cmpMetrics(s, 1), pref = ["main_median", "stores", "map_rating", "trend_avg", "mentions", "neg_share", "main_entry"].filter(k => av2.includes(k)).concat(av2);
+    const kx = av2.includes(C.qx) ? C.qx : pref[0], ky = av2.includes(C.qy) && C.qy !== kx ? C.qy : pref.find(k => k !== kx), km = av2.includes(C.qm) ? C.qm : (pref[0] || av2[0]);
     const opt = (n, cur, ks) => `<select data-${n}>${ks.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(QM[k][0])}（${shown(s).filter(r => qv(k, r) != null).length} 個品牌）</option>`).join("")}</select>`;
-    const pct = v => v == null ? "—" : (v > 0 ? "+" : "") + Math.round(v * 100) + "%";
-    const price = p => p && p.items ? `${num(p.median)}（${num(p.p25)}–${num(p.p75)}，${num(p.items)} 項）` : "—";
-    const table = stbl("cmp", [["brand", "品牌", "", r => `<span style="white-space:nowrap"><b style="color:${bcolOf(s, r.brand)}">●</b> ${r.url ? link(r.url, r.brand) : esc(r.brand)}</span>` + (r.site_error ? `<div class="muted">${esc(r.site_error)}</div>` : "")],
-      ["stores", "官網門市", "num", r => num(r.stores)], ["stores_home", "主場門市", "num", r => num(r.stores_home)], ["main_median", "主產品價格", "num", r => r.main_median == null ? "—" : `${num(r.main_median)}<div class="muted">進場 ${num(r.main_entry)}・${num(r.main_n)} 項</div>`, r => r.main_median],
-      ["mentions", "聲量", "num", r => num(r.mentions)], ["neg_share", "負面", "num", r => r.neg_share == null ? "—" : Math.round(r.neg_share * 100) + "%"],
-      ["trend_avg", "搜尋熱度", "num", r => r.trend_avg == null ? "—" : num(r.trend_avg) + `（季 ${pct(r.trend_change)}）`], ["map_rating", "地圖評分", "num", r => r.map_rating == null ? "—" : num(r.map_rating, 2) + `（${num(r.map_reviews)}）`],
-      ["ig_avg_likes", "IG 讚／月發文", "num", r => r.ig_avg_likes == null ? "—" : num(r.ig_avg_likes) + "／" + num(r.ig_per_30d, 1)], ["fb_avg_reactions", "FB 互動／月發文", "num", r => r.fb_avg_reactions == null ? "—" : num(r.fb_avg_reactions) + "／" + num(r.fb_per_30d, 1)],
-      ["ads_own", "Meta 廣告", "num", r => r.ads_own == null ? "—" : num(r.ads_own) + "（" + num(r.ads_active) + "）"], ["news_8q", "近 8 季新聞", "num", r => num(r.news_8q)],
-      ["capital", "資本額／設立", "num", r => r.company ? num((r.company.capital || 0) / 10000) + " 萬／" + esc((r.company.setup || "").slice(0, 4)) : "—", r => r.company?.capital],
-      ["risk", "風險新聞", "num", r => num(qv("risk", r)), r => qv("risk", r)],
-      ["listed", "月營收（年增）", "num", r => r.listed ? `${num((r.listed.revenue_k || 0) / 1000, 1)} 百萬（${num(r.listed.yoy_pct, 1)}%）` : "—", r => r.listed?.revenue_k]], shown(s));
-    return `<div class="card"><h3>品牌 vs 競品總表（點欄位標題排序）</h3>${table}</div>
-      <div class="card sec"><h3>定位象限圖</h3>${av2.length >= 2 ? `<div class="bar">橫軸 ${opt("qx", kx, av2)} 縱軸 ${opt("qy", ky, av2.filter(k => k !== kx))}</div>${quadrant(s, kx, ky)}` : `<div class="muted">至少要有兩個指標、各有 2 個以上品牌的數字才能畫定位圖；這次只有 ${av2.length} 個（${av2.map(k => QM[k][0]).join("、") || "無"}）。${esc(why(s).fc ? why(s).paid : why(s).site)}</div>`}</div>
-      <div class="card sec"><h3>單一指標排名</h3>${km ? (() => { const xs = shown(s).map(r => ({ label: r.brand, v: qv(km, r), c: bcolOf(s, r.brand) })), has = xs.filter(x => x.v != null).sort((a, b) => b.v - a.v), miss = xs.filter(x => x.v == null);
-        return `<div class="bar">${opt("qm", km, av1)}</div>${svgBars(has, " " + QM[km][2])}${miss.length ? `<p class="muted">沒有數字的品牌：${miss.map(x => esc(x.label)).join("、")}</p>` : ""}`; })() : '<div class="muted">這次沒有任何指標有數字。</div>'}</div>
-      <div class="card sec"><h3>搜尋熱度（近 5 年，每週）</h3>${trendSvg(s.trends)}</div>`;
+    return `<div class="card"><h3>品牌 vs 競品：核心指標</h3>${coreTable(s)}</div>${brandCard(s)}
+      ${av2.length >= 2 && shown(s).length >= 3 ? `<div class="card sec"><h3>定位象限圖</h3><div class="bar">橫軸 ${opt("qx", kx, av2)} 縱軸 ${opt("qy", ky, av2.filter(k => k !== kx))}</div>${quadrant(s, kx, ky)}</div>` : ""}
+      ${av2.length && shown(s).length >= 3 ? `<div class="card sec"><h3>單一指標排名</h3>${km ? (() => { const xs = shown(s).map(r => ({ label: r.brand, v: qv(km, r), c: bcolOf(s, r.brand) })), has = xs.filter(x => x.v != null).sort((a, b) => b.v - a.v), miss = xs.filter(x => x.v == null);
+        return `<div class="bar">${opt("qm", km, av2)}</div>${svgBars(has, " " + QM[km][2])}${miss.length ? `<p class="muted">沒有數字的品牌：${miss.map(x => esc(x.label)).join("、")}</p>` : ""}`; })() : ""}</div>` : ""}
+      ${s.trends?.series ? `<div class="card sec"><h3>搜尋熱度（近 5 年，每週）</h3>${trendSvg(s.trends)}</div>` : ""}`;
   }
   if (tab === "tl") return timelineBlock(s, tbl, link) || '<div class="card muted">這次沒有時間軸資料（舊的調查要重新跑一次才有）。</div>';
   if (tab === "bg") return (backgroundBlock(s, tbl, link) || '<div class="card muted">這次沒有背景調查資料（舊的調查要重新跑一次才有）。</div>') + listedBlock(s, tbl) +
@@ -764,14 +896,12 @@ function caseTab(s, id, tab, tbl, link) {
   if (tab === "voice") {
     const rows = shown(s), tot = rows.reduce((a, r) => a + (r.mentions || 0), 0);
     const iss = Object.entries(s.issues || {}).filter(([b]) => !(C.hide || []).includes(b)).map(([b, o]) => `<details><summary><b>${esc(b)}</b>：負面標題 ${num(o.neg)} 則</summary>${(o.neg_titles || []).map(x => `<div class="it">${link(x.url, x.title)} <span class="muted">${esc(x.src)} ${esc(x.date)}</span></div>`).join("") || '<div class="muted">沒有負面標題</div>'}</details>`).join("");
-    const ad = Object.entries(s.meta_ads || {}).map(([b, a]) => a.error ? `<div class="muted">${esc(b)}：${esc(a.error)}</div>` : `<details><summary>${esc(b)}：自家廣告 ${num(a.own_ads)}（投放中 ${num(a.own_active)}）</summary>${(a.samples || []).map(x => `<div class="it"><b>${esc(x.page)}</b> <span class="muted">${esc(x.start || "")}</span><div class="muted">${esc(x.text)}</div></div>`).join("")}</details>`).join("");
     const rel = s.related && !s.related.error ? ["top", "rising"].filter(k => s.related[k]).map(k => `<div><b>${k === "top" ? "最常一起搜" : "正在竄升"}</b>：${s.related[k].map(x => esc(x.q)).join("、")}</div>`).join("") : "";
     return `<div class="card"><h3>聲量占比（新聞＋PTT）</h3>${svgBars(rows.map(r => ({ label: r.brand, v: tot ? (r.mentions || 0) / tot * 100 : null, c: bcolOf(s, r.brand) })), "%")}</div>
       <div class="card sec"><h3>負面比例</h3>${svgBars(rows.map(r => ({ label: r.brand, v: r.neg_share == null ? null : r.neg_share * 100, c: bcolOf(s, r.brand) })), "%")}</div>
       <div class="card sec"><h3>議題熱度表</h3>${heat(s)}</div>
       <div class="card sec list"><h3>負面標題</h3>${iss || '<div class="muted">沒有資料</div>'}</div>
       ${rel ? `<div class="card sec"><h3>相關搜尋</h3>${rel}</div>` : ""}
-      <div class="card sec list"><h3>Meta 廣告</h3>${ad || '<div class="muted">這次沒有廣告資料</div>'}</div>
       <div class="card sec"><h3>新聞</h3>${tbl([["title", "標題", "", r => link(r.url, r.title)], ["source", "來源"], ["date", "日期", "", r => esc(String(r.date || "").slice(5, 16))]], (s.news || []).slice(0, 60))}</div>
       <div class="card sec"><h3>PTT</h3>${tbl([["board", "看板"], ["title", "標題", "", r => link(r.url, r.title)], ["push", "推"]], (s.ptt || []).slice(0, 60))}</div>`;
   }
@@ -874,7 +1004,7 @@ function featTab(s, tab, tbl, link) {
     const N = F.network; if (!N) return FNONE;
     const rows = fnames(s, N).map(n => ({ n, ...N[n] }));
     const blocks = rows.map(r => `<div class="card sec"><h3 style="color:${bcolOf(s, r.n)}">${esc(r.n)}</h3>
-      <div class="kv"><span>官網門市</span><b>${num(r.stores)}</b><span>分布行政區</span><b>${num(r.districts)}</b><span>和競品同區的門市比例</span><b>${fpct(r.overlap_share)}</b>
+      <div class="kv"><span>門市數（有地址）</span><b>${num(r.stores || null)}</b><span>分布行政區</span><b>${num(r.districts)}</b><span>和競品同區的門市比例</span><b>${fpct(r.overlap_share)}</b>
       ${r.near_500m ? `<span>500 公尺內有競品的門市</span><b>${fpct(r.near_500m.with_rival_share)}（平均 ${num(r.near_500m.avg, 1)} 家）</b>` : ""}${r.map_closed ? `<span>地圖已歇業</span><b>${num(r.map_closed.n)}／${num(r.map_closed.of)}</b>` : ""}</div>
       ${Object.keys(r.area_types || {}).length ? "<h4>商圈類型</h4>" + svgBars(Object.entries(r.area_types).map(([k, v]) => ({ label: k, v, c: bcolOf(s, r.n) })), " 家") : ""}
       ${(r.district_top || []).length ? `<details><summary>門市最多的行政區</summary>${tbl([["0", "行政區"], ["1", "門市", "num"]], r.district_top)}</details>` : ""}
@@ -908,7 +1038,7 @@ function featTab(s, tab, tbl, link) {
         ${L ? `<div>${gradeChip("A")} <b>近 12 個月營收 ${num(L.last12_twd / 1e8, 2)} 億元</b>（${esc(L.months.join("～"))}，年增 ${fpct(L.yoy, 1)}）<span class="muted">公開資訊觀測站</span></div>` : ""}
         ${E ? `<div style="margin-top:6px">${gradeChip(E.grade || "C")} <b>推估年營業額 ${E.annual[0] === E.annual[1] ? num(E.annual[0] / 1e8, 2) : num(E.annual[0] / 1e8, 2) + "–" + num(E.annual[1] / 1e8, 2)} 億元</b><div class="muted">${esc(E.formula)}；依據：${E.basis.map(x => `「${esc(x.text)}」${link(x.url, "原文")}`).join("、")}</div></div>` : `<div class="muted" style="margin-top:6px">${esc(g.estimate_note || "")}</div>`}
         ${g.stores ? `<div class="bar" style="align-items:center;margin-top:8px">自行假設單店月營業額 <input type="number" min="1" step="1" style="width:90px" data-assume="${esc(n)}" value="${a || ""}" placeholder="萬元"> 萬元 → <b data-assume-out="${esc(n)}">${a ? "年營業額約 " + num(a * g.stores * 12 / 1e4, 2) + " 億元（門市 " + g.stores + " 家）" : "輸入後自動試算"}</b></div><div class="muted">這是你的假設，不是調查結果，簡報與匯出不會帶入。</div>` : ""}
-        <div class="kv" style="margin-top:8px"><span>官網門市</span><b>${num(g.stores)}</b><span>公司／資本額</span><b>${esc(g.company || "—")}${g.capital ? "／" + num(g.capital / 1e4) + " 萬" : ""}</b><span>設立</span><b>${esc(g.setup || "—")}</b></div>
+        <div class="kv" style="margin-top:8px"><span>門市數</span><b>${num(g.stores || null)}</b><span>公司／資本額</span><b>${esc(g.company || "—")}${g.capital ? "／" + num(g.capital / 1e4) + " 萬" : ""}</b><span>設立</span><b>${esc(g.setup || "—")}</b></div>
         ${(g.reported_revenue || []).length ? `<details open><summary>媒體報導的營收說法（${g.reported_revenue.length}）</summary>${g.reported_revenue.map(x => `<div class="it">${num(x.value / 1e8, 2)} 億｜「${esc(x.text)}」<span class="muted">${esc(x.src)}・${fdate(x.date)}</span> ${link(x.url, "原文")}</div>`).join("")}</details>` : ""}
         ${(g.store_targets || []).length ? `<details><summary>展店目標</summary>${g.store_targets.map(x => `<div class="it">${num(x.n)} 家｜「${esc(x.text)}」${fdate(x.date)} ${link(x.url, "原文")}</div>`).join("")}</details>` : ""}
         ${(g.employees || []).length ? `<details><summary>員工數說法</summary>${g.employees.map(x => `<div class="it">${num(x.n)} 人｜「${esc(x.text)}」${fdate(x.date)} ${link(x.url, "原文")}</div>`).join("")}</details>` : ""}</div>`; }).join("");
@@ -935,7 +1065,7 @@ function featTab(s, tab, tbl, link) {
   }
   if (tab === "mk") {
     const K = F.market; if (!K) return FNONE;
-    const pr = Object.entries(K.produce || {}).filter(([k, v]) => k !== "error" && v?.series);
+    const pr = Object.entries(K.produce || {}).filter(([k, v]) => k !== "error" && (v?.series || []).some(x => x.price));
     const prod = pr.length ? pr.map(([crop, v]) => { const ok = v.series.filter(x => x.price);
       return `<div class="card sec"><h3>${esc(crop)}（菜單出現 ${num(v.menu_mentions)} 次）${gradeChip(v.grade)}</h3>${ok.length ? colChart(ok.map(x => x.price), ok.map(x => x.ym.slice(2)), "var(--b2)", " 元") : '<div class="muted">查無行情</div>'}
         <div class="muted">最近 ${num(v.last, 1)} 元／公斤，一年前 ${num(v.first, 1)}，變動 ${v.change == null ? "—" : (v.change > 0 ? "+" : "") + fpct(v.change)}；波動 ${fpct(v.volatility)}。${esc(v.source)}，每月取 10–16 日加權平均。</div></div>`; }).join("")
@@ -1001,7 +1131,7 @@ function scanView(s, id) {
 
 
 function caseRows(s) {
-  return (s.compare || []).map(r => ({ 品牌: r.brand, 官網: r.url, 官網門市: r.stores, 主場門市: r.stores_home, 價格中位數: r.price?.median, 價格P25: r.price?.p25, 價格P75: r.price?.p75, 品項數: r.price?.items, 價格來源: r.price_source, 聲量: r.mentions, 負面比例: r.neg_share, 搜尋熱度: r.trend_avg, 搜尋熱度季變化: r.trend_change, 地圖評分: r.map_rating, 地圖評論數: r.map_reviews, IG平均讚: r.ig_avg_likes, IG月發文: r.ig_per_30d, IG粉絲: r.ig_followers, FB平均互動: r.fb_avg_reactions, FB月發文: r.fb_per_30d, Meta廣告: r.ads_own, 投放中: r.ads_active, 近8季新聞: r.news_8q, 公司: r.company?.name, 統編: r.company?.id, 資本額: r.company?.capital, 設立: r.company?.setup, 風險新聞: qv("risk", r), 上市櫃代號: r.listed?.code, 當月營收千元: r.listed?.revenue_k, 營收年增: r.listed?.yoy_pct }));
+  return (s.compare || []).map(r => ({ 品牌: r.brand, 官網: r.url, 門市: r.stores, 門市來源: r.stores_source, 主場門市: r.stores_home, 價格中位數: r.price?.median, 價格P25: r.price?.p25, 價格P75: r.price?.p75, 品項數: r.price?.items, 價格來源: r.price_source, 聲量: r.mentions, 負面比例: r.neg_share, 搜尋熱度: r.trend_avg, 搜尋熱度季變化: r.trend_change, 地圖評分: r.map_rating, 地圖評論數: r.map_reviews, IG平均讚: r.ig_avg_likes, IG月發文: r.ig_per_30d, IG粉絲: r.ig_followers, FB平均互動: r.fb_avg_reactions, FB月發文: r.fb_per_30d, 近8季新聞: r.news_8q, 公司: r.company?.name, 統編: r.company?.id, 資本額: r.company?.capital, 設立: r.company?.setup, 風險事件近24月: r.risk_events?.n, 上市櫃代號: r.listed?.code, 當月營收千元: r.listed?.revenue_k, 營收年增: r.listed?.yoy_pct }));
 }
 function dl(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function exportCsv(id) { const s = C.sum[id]; const rows = caseRows(s), ks = Object.keys(rows[0] || {}); const q = v => v == null ? "" : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
@@ -1028,7 +1158,7 @@ async function exportPpt(id) {
   sl = P.addSlide(); title(sl, "重點發現", "系統依數字自動整理，每一句都可在介面追到來源");
   sl.addText(ins.slice(0, 9).map(x => ({ text: `[${x.lv}] ${x.t}`, options: { bullet: true, breakLine: true } })), { x: .6, y: 1.5, w: 12.2, h: 5.4, fontSize: 15, color: ink, valign: "top", paraSpaceAfter: 6, ...f });
   if (ins.length > 9) { sl = P.addSlide(); title(sl, "重點發現（續）"); sl.addText(ins.slice(9).map(x => ({ text: `[${x.lv}] ${x.t}`, options: { bullet: true, breakLine: true } })), { x: .6, y: 1.5, w: 12.2, h: 5.4, fontSize: 15, color: ink, valign: "top", ...f }); }
-  const hdr = ["品牌", "官網門市", "價格中位數", "聲量", "負面", "搜尋熱度", "地圖評分", "近8季新聞", "月營收年增"].map(t => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: acc } } }));
+  const hdr = ["品牌", "門市數", "價格中位數", "聲量", "負面", "搜尋熱度", "地圖評分", "近8季新聞", "月營收年增"].map(t => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: acc } } }));
   const body = (s.compare || []).map(r => [r.brand, num(r.stores), num(r.price?.median), num(r.mentions), r.neg_share == null ? "—" : num(r.neg_share * 100) + "%", num(r.trend_avg), num(r.map_rating, 2), num(r.news_8q), r.listed ? num(r.listed.yoy_pct, 1) + "%" : "—"]);
   sl = P.addSlide(); title(sl, "品牌 vs 競品總表", "門市與價格來自官網；聲量為新聞＋PTT；搜尋熱度為 Google 搜尋趨勢相對值");
   sl.addTable([hdr, ...body], { x: .5, y: 1.5, w: 12.3, fontSize: 13, border: { type: "solid", color: "E3E6EC", pt: 1 }, color: ink, ...f });
@@ -1036,7 +1166,7 @@ async function exportPpt(id) {
   sl = P.addSlide(); title(sl, "綜合評分卡", "各面向在這批品牌內換算 0–100，綜合為平均；同次調查內相對比較");
   sl.addChart(P.ChartType.bar, SCORE_DIMS.map((d, i) => ({ name: d[0], labels: sc.map(x => x.brand), values: sc.map(x => x.dims[i][1] || 0) })), { x: .5, y: 1.5, w: 8.2, h: 5.3, barGrouping: "clustered", showLegend: true, legendPos: "b", chartColors: COL.concat(["94A3B8"]), catAxisLabelFontFace: "Microsoft JhengHei", legendFontFace: "Microsoft JhengHei" });
   sl.addTable([[{ text: "品牌", options: { bold: true } }, { text: "綜合（面向數）", options: { bold: true } }], ...sc.map(x => [x.brand, x.total == null ? "—" : `${x.total}（${x.n}）`])], { x: 9, y: 1.6, w: 3.8, fontSize: 14, ...f, border: { type: "solid", color: "E3E6EC", pt: 1 } });
-  const mt = [["stores", "官網門市（家）"], ["mentions", "聲量（則）"], ["trend_avg", "搜尋熱度"], ["news_8q", "近 8 季新聞（則）"]].filter(([k]) => (s.compare || []).some(r => qv(k, r) != null));
+  const mt = [["stores", "門市數（家）"], ["mentions", "聲量（則）"], ["trend_avg", "搜尋熱度"], ["news_8q", "近 8 季新聞（則）"]].filter(([k]) => (s.compare || []).some(r => qv(k, r) != null));
   for (let i = 0; i < mt.length; i += 2) { sl = P.addSlide(); title(sl, "關鍵指標比較");
     mt.slice(i, i + 2).forEach(([k, lab], j) => sl.addChart(P.ChartType.bar, [{ name: lab, labels: names, values: (s.compare || []).map(r => qv(k, r) || 0) }], { x: .5 + j * 6.3, y: 1.4, w: 6, h: 5.4, barDir: "bar", showTitle: true, title: lab, titleFontFace: "Microsoft JhengHei", chartColors: [COL[j]], showValue: true, catAxisLabelFontFace: "Microsoft JhengHei" })); }
   const nh = s.news_history || {}, qs = [...new Set(Object.values(nh).flatMap(x => Object.keys(x || {})))].sort();
@@ -1106,7 +1236,7 @@ function drawCaseMap() {
 function exportCase(id) {
   const s = C.sum[id]; if (!s || s.error) return;
   const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ 說明: "沒有資料" }]), n);
-  add("品牌vs競品", (s.compare || []).map(r => ({ 品牌: r.brand, 官網: r.url, 官網門市: r.stores, 主場門市: r.stores_home, 價格中位數: r.price?.median, 價格P25: r.price?.p25, 價格P75: r.price?.p75, 品項數: r.price?.items, 價格來源: r.price_source, 聲量: r.mentions, 負面比例: r.neg_share, 主要議題: Object.entries(r.issues || {}).slice(0, 5).map(x => x.join(" ")).join("、"), 搜尋熱度: r.trend_avg, 搜尋熱度季變化: r.trend_change, 地圖評分: r.map_rating, 地圖評論數: r.map_reviews, IG平均讚: r.ig_avg_likes, IG月發文: r.ig_per_30d, FB平均互動: r.fb_avg_reactions, FB月發文: r.fb_per_30d, Meta廣告: r.ads_own, 投放中: r.ads_active, 上市櫃代號: r.listed?.code, 營收月份: r.listed?.month, 當月營收千元: r.listed?.revenue_k, 營收年增: r.listed?.yoy_pct, 累計年增: r.listed?.ytd_yoy_pct })));
+  add("品牌vs競品", (s.compare || []).map(r => ({ 品牌: r.brand, 官網: r.url, 門市: r.stores, 門市來源: r.stores_source, 主場門市: r.stores_home, 價格中位數: r.price?.median, 價格P25: r.price?.p25, 價格P75: r.price?.p75, 品項數: r.price?.items, 價格來源: r.price_source, 聲量: r.mentions, 負面比例: r.neg_share, 主要議題: Object.entries(r.issues || {}).slice(0, 5).map(x => x.join(" ")).join("、"), 搜尋熱度: r.trend_avg, 搜尋熱度季變化: r.trend_change, 地圖評分: r.map_rating, 地圖評論數: r.map_reviews, IG平均讚: r.ig_avg_likes, IG月發文: r.ig_per_30d, FB平均互動: r.fb_avg_reactions, FB月發文: r.fb_per_30d, 上市櫃代號: r.listed?.code, 營收月份: r.listed?.month, 當月營收千元: r.listed?.revenue_k, 營收年增: r.listed?.yoy_pct, 累計年增: r.listed?.ytd_yoy_pct })));
   add("菜單價格", Object.entries(s.competitor_menus || {}).flatMap(([b, xs]) => xs.map(x => ({ 品牌: b, 品項: x.name, 價格: x.price, 最高價: x.price_max }))));
   add("競品門市", Object.entries(s.competitor_stores || {}).flatMap(([b, xs]) => xs.map(x => ({ 品牌: b, ...x }))));
   add("地圖評分", Object.entries(s.maps || {}).flatMap(([b, m]) => (m?.rows || []).map(x => ({ 品牌: b, ...x }))));
